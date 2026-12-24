@@ -6087,11 +6087,14 @@
               throw new Error(`[参数组装出错] ${e.message}`);
             }
             studioState.abortController = new AbortController();
-            if (timeoutId) clearTimeout(timeoutId);
-            timeoutId = setTimeout(() => {
-              timedOut = true;
-              if (studioState.abortController) studioState.abortController.abort();
-            }, 90000);
+            const resetIdleTimeout = (ms = 120000) => {
+              if (timeoutId) clearTimeout(timeoutId);
+              timeoutId = setTimeout(() => {
+                timedOut = true;
+                if (studioState.abortController) studioState.abortController.abort();
+              }, ms);
+            };
+            resetIdleTimeout(120000);
 
             let res;
             try {
@@ -6118,16 +6121,21 @@
               throw new Error(explainHttpError(res.status, txt));
             }
 
+            resetIdleTimeout(45000);
             phaseLabel = '[2/3] 接收并解压图片';
             updatePhaseText(i);
 
             let imgBlob;
             try {
               imgBlob = await extractImageFromResponse(res, (recv) => {
+                resetIdleTimeout(45000);
                 phaseLabel = `[2/3] 接收图片中 (${(recv / 1024).toFixed(0)} KB)`;
                 updatePhaseText(i);
               });
             } catch (parseErr) {
+              if (timedOut) {
+                throw new Error(`[下载超时] 超过 45 秒未收到新数据，连接可能卡住了，请重试或检查网络。`);
+              }
               throw new Error(`[返回数据解析失败] ${parseErr.name}: ${parseErr.message}`);
             }
             if (timeoutId) { clearTimeout(timeoutId); timeoutId = null; }
