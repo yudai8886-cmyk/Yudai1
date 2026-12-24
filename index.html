@@ -5944,11 +5944,15 @@
             id: 'gen_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
             name: item.name,
             img: im,
+            width: im.naturalWidth,
+            height: im.naturalHeight,
             selected: true,
-            eraserMask: null
+            eraseMask: createMaskCanvas(im.naturalWidth, im.naturalHeight),
           });
           state.currentIndex = state.images.length - 1;
+          updateEmptyState();
           renderThumbnails();
+          renderStitchOrderList();
           renderPreview();
           if (jumpToProtect) {
             switchWorkspace('protect');
