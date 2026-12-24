@@ -528,9 +528,10 @@
       </div>
 
       <div class="mode-pill-group order-3 sm:order-2 w-full sm:w-auto justify-center">
-        <button id="btnWorkspaceStudio" type="button" class="mode-pill-btn active flex-1 sm:flex-initial">✦ 生图</button>
-        <button id="btnWorkspaceGallery" type="button" class="mode-pill-btn flex-1 sm:flex-initial">🖼 图库 <span id="headerGalleryCount" class="text-[10px] opacity-70 ml-0.5"></span></button>
-        <button id="btnWorkspaceProtect" type="button" class="mode-pill-btn flex-1 sm:flex-initial">🛡 护图/拼图 <span id="headerProtectCount" class="text-[10px] opacity-70 ml-0.5"></span></button>
+        <button id="btnWorkspaceStudio" type="button" class="mode-pill-btn active flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5"><svg class="icon-sm inline-block shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/></svg><span>生图</span></button>
+        <button id="btnWorkspaceLibrary" type="button" class="mode-pill-btn flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5"><svg class="icon-sm inline-block shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>素材库</span></button>
+        <button id="btnWorkspaceGallery" type="button" class="mode-pill-btn flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5"><svg class="icon-sm inline-block shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg><span>图库</span><span id="headerGalleryCount" class="text-[10px] opacity-70"></span></button>
+        <button id="btnWorkspaceProtect" type="button" class="mode-pill-btn flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5"><svg class="icon-sm inline-block shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3.2v5.3c0 4.6-3 8.5-7 9.5-4-1-7-4.9-7-9.5V6.2L12 3z"/><path d="M9 12.2l2 2 4-4.2"/></svg><span>护图/拼图</span><span id="headerProtectCount" class="text-[10px] opacity-70"></span></button>
       </div>
 
       <div class="flex items-center gap-2 order-2 sm:order-3">
@@ -590,7 +591,8 @@
         </div>
         <div class="flex items-center gap-1.5">
           <span id="studioModelBadge" class="text-[11px] font-medium px-2 py-0.5 rounded-full ui-badge-neutral">V5 Full</span>
-          <button id="btnOpenMetaModal" type="button" class="ui-btn px-2.5 py-1 rounded-lg text-[11px] font-medium">🔍 验真 / 读元数据</button>
+          <span id="studioQuotaPill" class="hidden text-[11px] font-medium px-2 py-0.5 rounded-full ui-badge-neutral"></span>
+          <button id="btnOpenMetaModal" type="button" class="ui-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-medium"><svg class="icon-sm inline-block shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><span>验真 / 元数据</span></button>
         </div>
       </div>
 
@@ -599,8 +601,8 @@
         <div class="flex flex-wrap items-center justify-between gap-2">
           <span id="studioStageTitle" class="text-xs font-medium ui-text-secondary truncate">等待生图 · 不会自动弹窗保存</span>
           <div class="flex items-center gap-1.5 flex-wrap">
-            <button id="btnStageToProtect" type="button" class="ui-btn-primary px-2.5 py-1.5 rounded-lg text-[11px] font-medium hidden">🛡 送去护图 / 秀图框</button>
-            <button id="btnStageToImg2Img" type="button" class="ui-btn px-2.5 py-1.5 rounded-lg text-[11px] font-medium hidden">🖼 设为底图</button>
+            <button id="btnStageToProtect" type="button" class="ui-btn-primary inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-medium hidden"><svg class="icon-sm inline-block shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3.2v5.3c0 4.6-3 8.5-7 9.5-4-1-7-4.9-7-9.5V6.2L12 3z"/><path d="M9 12.2l2 2 4-4.2"/></svg><span>送去护图</span></button>
+            <button id="btnStageToImg2Img" type="button" class="ui-btn inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-medium hidden"><svg class="icon-sm inline-block shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg><span>设为底图</span></button>
             <button id="btnStageDownloadRaw" type="button" class="ui-btn px-2.5 py-1.5 rounded-lg text-[11px] font-medium hidden">存原图 PNG</button>
           </div>
         </div>
@@ -696,9 +698,12 @@
 
         <!-- Artist / Style Presets -->
         <div class="flex flex-col gap-1.5">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-medium ui-text-primary">画师串 / 常用预设</span>
-            <button id="btnAddArtistPreset" type="button" class="ui-btn px-2 py-0.5 rounded text-[11px]">+ 新增预设</button>
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <span class="text-xs font-medium ui-text-primary">画师串 / 风格预设</span>
+              <span class="text-[10px] ui-text-muted ml-1">点选激活，生图时自动组合</span>
+            </div>
+            <button id="btnAddArtistPreset" type="button" class="ui-btn px-2 py-0.5 rounded text-[11px] shrink-0">+ 新增预设</button>
           </div>
           <div id="artistPresetList" class="flex flex-wrap gap-1.5"></div>
         </div>
@@ -706,13 +711,13 @@
         <!-- Base Prompt -->
         <div>
           <div class="flex items-center justify-between mb-1">
-            <label for="studioPrompt" class="text-xs font-medium ui-text-primary">正向提示词 (Base Prompt)</label>
+            <label for="studioPrompt" class="text-xs font-medium ui-text-primary">本次生图提示词 (场景 / 动作 / 构图)</label>
             <label class="inline-flex items-center gap-1.5 text-[11px] ui-text-muted cursor-pointer">
               <input id="studioQualityToggle" type="checkbox" checked class="rounded" />
               <span>自动质量词</span>
             </label>
           </div>
-          <textarea id="studioPrompt" rows="4" class="ui-input w-full px-3 py-2 text-xs leading-relaxed resize-y" placeholder="输入场景、画风、动作或自然语言描述...（支持 V4/V5 权重如 1.5::xxx:: 和随机 ||a|b||）"></textarea>
+          <textarea id="studioPrompt" rows="4" class="ui-input w-full px-3 py-2 text-xs leading-relaxed resize-y" placeholder="只填本次想画的场景、动作或构图即可；已选的画师串与角色卡会在点击生图时自动组合~"></textarea>
         </div>
 
         <!-- Undesired Content -->
@@ -861,7 +866,7 @@
             <label for="studioSeed" class="block text-[11px] font-medium ui-text-secondary mb-1">Seed (留空或 0 随机)</label>
             <div class="flex gap-1">
               <input id="studioSeed" type="number" placeholder="随机" class="ui-input flex-1 min-w-0 px-2.5 py-1.5 text-xs" />
-              <button id="btnClearSeed" type="button" class="ui-btn px-2 py-1 rounded-lg text-[11px]" title="恢复随机">🎲</button>
+              <button id="btnClearSeed" type="button" class="ui-btn inline-flex items-center justify-center px-2 py-1 rounded-lg text-[11px]" title="恢复随机"><svg class="icon-sm inline-block shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1" fill="currentColor"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg></button>
             </div>
           </div>
           <div>
@@ -1025,9 +1030,9 @@
           <div class="text-xs font-medium ui-text-primary">数据备份与迁移</div>
           <p class="text-[11px] ui-text-muted">导出角色卡、画师串预设、Vibe 组和连接方案（默认不含 Key，换手机也能一秒导入）。</p>
           <div class="flex items-center gap-2">
-            <button id="btnExportBackup" type="button" class="ui-btn flex-1 py-1.5 rounded-lg text-xs font-medium">⬇ 导出配置 JSON</button>
+            <button id="btnExportBackup" type="button" class="ui-btn inline-flex items-center justify-center gap-1.5 flex-1 py-1.5 rounded-lg text-xs font-medium"><svg class="icon-sm inline-block shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span>导出配置</span></button>
             <label class="ui-btn flex-1 py-1.5 rounded-lg text-xs font-medium text-center cursor-pointer">
-              ⬆ 导入配置 JSON
+              <span class="inline-flex items-center justify-center gap-1.5"><svg class="icon-sm inline-block shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg><span>导入配置</span></span>
               <input id="importBackupInput" type="file" accept=".json" class="hidden" />
             </label>
           </div>
@@ -1035,12 +1040,18 @@
       </div>
 
       <!-- Sticky Generate Action Bar -->
-      <div class="ui-panel p-3 flex items-center gap-2 sticky bottom-2 z-20" style="background: color-mix(in srgb, var(--bg-surface) 94%, transparent); backdrop-filter: blur(12px);">
+      <div class="ui-panel p-3 flex flex-col gap-2 sticky bottom-2 z-20" style="background: color-mix(in srgb, var(--bg-surface) 94%, transparent); backdrop-filter: blur(12px);">
+        <div id="studioActiveComboBar" class="hidden flex items-center justify-between gap-2 text-[11px] ui-text-secondary px-1">
+          <span id="studioActiveComboText" class="truncate"></span>
+          <button id="btnClearActiveCombo" type="button" class="ui-text-muted hover:underline shrink-0 text-[10px]">清空已选</button>
+        </div>
+        <div class="flex items-center gap-2">
         <button id="btnStudioGenerate" type="button" class="ui-btn-primary flex-1 py-2.5 px-4 rounded-xl text-xs sm:text-sm font-medium flex items-center justify-center gap-2">
-          <span id="genBtnIcon">✦</span>
+          <span id="genBtnIcon" class="inline-flex items-center"><svg class="icon-sm inline-block shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/></svg></span>
           <span id="genBtnLabel">开始生图</span>
         </button>
         <button id="btnStudioStop" type="button" class="hidden ui-btn px-3.5 py-2.5 rounded-xl text-xs font-medium text-red-500">停止</button>
+        </div>
       </div>
     </aside>
   </section>
@@ -1055,7 +1066,7 @@
       <div class="flex items-center gap-3">
         <div class="w-14 h-14 rounded-xl ui-subcard border ui-divider flex items-center justify-center overflow-hidden shrink-0">
           <img id="charModalAvatarPreview" alt="头像" class="hidden w-full h-full object-cover" />
-          <span id="charModalAvatarPlaceholder" class="text-lg ui-text-muted">👤</span>
+          <span id="charModalAvatarPlaceholder" class="ui-text-muted inline-flex items-center justify-center"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-3.3 3.6-6 8-6s8 2.7 8 6"/></svg></span>
         </div>
         <div class="flex-1 flex flex-col gap-1.5">
           <div>
@@ -1063,9 +1074,9 @@
             <input id="charModalName" type="text" class="ui-input w-full px-2.5 py-1.5 text-xs" placeholder="例如：白毛小狐狸 / 自设 OC" />
           </div>
           <div class="flex items-center gap-1.5 flex-wrap">
-            <button id="btnCharPickGallery" type="button" class="ui-btn px-2 py-1 rounded-md text-[11px]">🖼 从图库选图</button>
+            <button id="btnCharPickGallery" type="button" class="ui-btn inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px]"><svg class="icon-sm inline-block shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg><span>图库</span></button>
             <label class="ui-btn px-2 py-1 rounded-md text-[11px] cursor-pointer">
-              📁 本地相册
+              <span class="inline-flex items-center gap-1"><svg class="icon-sm inline-block shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/></svg><span>相册</span></span>
               <input id="charModalAvatarInput" type="file" accept="image/*" class="hidden" />
             </label>
             <button id="btnCharClearAvatar" type="button" class="ui-btn px-2 py-1 rounded-md text-[11px] ui-text-muted">清除</button>
@@ -1092,13 +1103,13 @@
   <div id="artistModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4" style="background: rgba(0,0,0,0.48); backdrop-filter: blur(4px);">
     <div class="ui-panel w-full max-w-md p-4 sm:p-5 flex flex-col gap-3">
       <div class="flex items-center justify-between border-b ui-divider pb-2">
-        <h3 class="text-sm font-semibold ui-text-primary">新增画师串 / 预设胶囊</h3>
+        <h3 id="artistModalTitle" class="text-sm font-semibold ui-text-primary">新增画师串 / 预设胶囊</h3>
         <button id="btnCloseArtistModal" type="button" class="ui-btn px-2 py-1 rounded-lg text-xs">✕</button>
       </div>
       <div class="flex items-center gap-3">
         <div class="w-14 h-14 rounded-xl ui-subcard border ui-divider flex items-center justify-center overflow-hidden shrink-0">
           <img id="artistModalThumbPreview" alt="例图" class="hidden w-full h-full object-cover" />
-          <span id="artistModalThumbPlaceholder" class="text-lg ui-text-muted">🎨</span>
+          <span id="artistModalThumbPlaceholder" class="ui-text-muted inline-flex items-center justify-center"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r="1" fill="currentColor"/><circle cx="13" cy="8.5" r="1" fill="currentColor"/><circle cx="16" cy="11.5" r="1" fill="currentColor"/><path d="M14.5 16.5a2 2 0 0 1-2.5 2c-1.5-.3-2-1.8-1-2.8"/></svg></span>
         </div>
         <div class="flex-1 flex flex-col gap-1.5">
           <div>
@@ -1106,9 +1117,9 @@
             <input id="artistModalName" type="text" class="ui-input w-full px-2.5 py-1.5 text-xs" placeholder="例如：清透水彩风 / 厚涂画师串" />
           </div>
           <div class="flex items-center gap-1.5 flex-wrap">
-            <button id="btnArtistPickGallery" type="button" class="ui-btn px-2 py-1 rounded-md text-[11px]">🖼 从图库选例图</button>
+            <button id="btnArtistPickGallery" type="button" class="ui-btn inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px]"><svg class="icon-sm inline-block shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg><span>图库</span></button>
             <label class="ui-btn px-2 py-1 rounded-md text-[11px] cursor-pointer">
-              📁 本地相册
+              <span class="inline-flex items-center gap-1"><svg class="icon-sm inline-block shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/></svg><span>相册</span></span>
               <input id="artistModalThumbInput" type="file" accept="image/*" class="hidden" />
             </label>
             <button id="btnArtistClearThumb" type="button" class="ui-btn px-2 py-1 rounded-md text-[11px] ui-text-muted">清除</button>
@@ -1116,8 +1127,12 @@
         </div>
       </div>
       <div>
-        <label for="artistModalTags" class="block text-[11px] ui-text-secondary mb-1">提示词内容</label>
-        <textarea id="artistModalTags" rows="3" class="ui-input w-full px-2.5 py-2 text-xs" placeholder="artist:xxx, watercolor, soft lighting..."></textarea>
+        <label for="artistModalTags" class="block text-[11px] ui-text-secondary mb-1">正向画师串 / 提示词</label>
+        <textarea id="artistModalTags" rows="3" class="ui-input w-full px-2.5 py-2 text-xs leading-relaxed" placeholder="artist:xxx, watercolor, soft lighting..."></textarea>
+      </div>
+      <div>
+        <label for="artistModalUc" class="block text-[11px] ui-text-secondary mb-1">配套负向提示词（可选，启用时同步填入）</label>
+        <textarea id="artistModalUc" rows="2" class="ui-input w-full px-2.5 py-2 text-xs leading-relaxed" placeholder="例如：3d, photorealistic, harsh shadow..."></textarea>
       </div>
       <div class="flex justify-end gap-2">
         <button id="btnCancelArtistModal" type="button" class="ui-btn px-3 py-1.5 rounded-lg text-xs">取消</button>
@@ -1131,7 +1146,7 @@
     <div class="ui-panel w-full max-w-lg p-4 sm:p-5 flex flex-col gap-3 max-h-[85vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b ui-divider pb-2">
         <div>
-          <h3 class="text-sm font-semibold ui-text-primary">🔍 PNG 原图元数据侦测</h3>
+          <h3 class="text-sm font-semibold ui-text-primary inline-flex items-center gap-1.5"><svg class="icon-sm inline-block shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><span>PNG 原图元数据侦测</span></h3>
           <p class="text-[11px] ui-text-muted">查看真实调用模型（验明 V5 / V4.5）与完整生成参数</p>
         </div>
         <button id="btnCloseMetaModal" type="button" class="ui-btn px-2 py-1 rounded-lg text-xs">✕</button>
@@ -1148,6 +1163,49 @@
     </div>
   </div>
 
+
+
+  <!-- ==================== ASSET LIBRARY WORKSPACE (画师串 / 角色 / Vibe) ==================== -->
+  <section id="libraryWorkspace" class="hidden flex-1 max-w-7xl w-full mx-auto p-3 sm:p-5 flex flex-col gap-4">
+    <div class="ui-panel p-4 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h2 class="text-sm sm:text-base font-semibold ui-text-primary">素材库</h2>
+        <p class="text-[11px] ui-text-muted mt-0.5">可视化管理你的画师串、角色预设与 Vibe 组；点开卡片即可编辑，点「启用」会自动在生图时组合。</p>
+      </div>
+      <div class="mode-pill-group">
+        <button id="btnLibTabArtist" type="button" class="mode-pill-btn active">画师串 <span id="libCountArtist" class="text-[10px] opacity-70 ml-0.5"></span></button>
+        <button id="btnLibTabChar" type="button" class="mode-pill-btn">角色预设 <span id="libCountChar" class="text-[10px] opacity-70 ml-0.5"></span></button>
+        <button id="btnLibTabVibe" type="button" class="mode-pill-btn">Vibe 组 <span id="libCountVibe" class="text-[10px] opacity-70 ml-0.5"></span></button>
+      </div>
+    </div>
+
+    <!-- Library Panel 1: Artist Presets -->
+    <div id="libPanelArtist" class="flex flex-col gap-3">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-medium ui-text-secondary">画师串 / 风格预设（带效果图预览与配套负向词）</span>
+        <button id="btnLibNewArtist" type="button" class="ui-btn-primary px-3 py-1.5 rounded-lg text-xs font-medium">+ 新建画师串</button>
+      </div>
+      <div id="libArtistGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3"></div>
+    </div>
+
+    <!-- Library Panel 2: Character Presets -->
+    <div id="libPanelChar" class="hidden flex flex-col gap-3">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-medium ui-text-secondary">角色预设（带人设图预览，支持单人或多人同时启用）</span>
+        <button id="btnLibNewChar" type="button" class="ui-btn-primary px-3 py-1.5 rounded-lg text-xs font-medium">+ 新建角色</button>
+      </div>
+      <div id="libCharGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3"></div>
+    </div>
+
+    <!-- Library Panel 3: Vibe Groups -->
+    <div id="libPanelVibe" class="hidden flex flex-col gap-3">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-medium ui-text-secondary">Vibe 组预设（V4.5 生效，一键载入整组参考）</span>
+        <button id="btnLibGoVibe" type="button" class="ui-btn px-3 py-1.5 rounded-lg text-xs font-medium">去参考页打包新 Vibe 组</button>
+      </div>
+      <div id="libVibeGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3"></div>
+    </div>
+  </section>
 
   <!-- ==================== PERSISTENT GALLERY WORKSPACE ==================== -->
   <section id="galleryWorkspace" class="hidden flex-1 max-w-7xl w-full mx-auto p-3 sm:p-5 flex flex-col gap-4">
@@ -1166,8 +1224,8 @@
           <input id="galleryImportInput" type="file" accept="image/*" multiple class="hidden" />
         </label>
         <button id="btnGallerySelectAll" type="button" class="ui-btn px-3 py-1.5 rounded-lg text-xs font-medium">全选 / 取消</button>
-        <button id="btnGalleryBatchProtect" type="button" class="ui-btn-primary px-3 py-1.5 rounded-lg text-xs font-medium">🛡 所选送去护图 (<span id="gallerySelCount">0</span>)</button>
-        <button id="btnGalleryBatchDelete" type="button" class="ui-btn px-3 py-1.5 rounded-lg text-xs text-red-500">🗑 删除所选</button>
+        <button id="btnGalleryBatchProtect" type="button" class="ui-btn-primary inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium"><svg class="icon-sm inline-block shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3.2v5.3c0 4.6-3 8.5-7 9.5-4-1-7-4.9-7-9.5V6.2L12 3z"/><path d="M9 12.2l2 2 4-4.2"/></svg><span>所选送去护图 (<span id="gallerySelCount">0</span>)</span></button>
+        <button id="btnGalleryBatchDelete" type="button" class="ui-btn inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs text-red-500"><svg class="icon-sm inline-block shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg><span>删除所选</span></button>
       </div>
     </div>
 
@@ -1230,7 +1288,7 @@
             <span id="previewTitleLabel" class="text-[11px] font-medium ui-text-muted shrink-0">实时预览</span>
             <span id="currentFileName" class="text-xs ui-text-primary font-medium truncate max-w-[160px] sm:max-w-[260px]">未导入图片</span>
             <span id="imageCountBadge" class="text-[11px] px-2 py-0.5 rounded-full ui-badge-neutral font-medium shrink-0">0 张</span>
-            <button id="btnProtectPickFromGallery" type="button" class="ui-btn px-2.5 py-1 rounded-lg text-[11px] font-medium">🖼 从图库选图</button>
+            <button id="btnProtectPickFromGallery" type="button" class="ui-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-medium"><svg class="icon-sm inline-block shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg><span>从图库选图</span></button>
           </div>
           <div class="flex items-center gap-1.5 flex-wrap">
             <button id="btnToggleEraser" type="button" class="ui-btn inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium select-none">
@@ -4393,6 +4451,7 @@
         profiles: JSON.parse(JSON.stringify(defaultProfiles)),
         activeProfileId: 'prof_relay_default',
         artistPresets: JSON.parse(JSON.stringify(defaultArtists)),
+        activeArtistIds: [],
         charCards: JSON.parse(JSON.stringify(defaultChars)),
         activeCharIds: [],
         charCoords: {}, // { charId: { x: 0.5, y: 0.5 } }
@@ -4508,6 +4567,7 @@
           if (Array.isArray(saved.profiles) && saved.profiles.length) studioState.profiles = saved.profiles;
           if (saved.activeProfileId) studioState.activeProfileId = saved.activeProfileId;
           if (Array.isArray(saved.artistPresets)) studioState.artistPresets = saved.artistPresets;
+          if (Array.isArray(saved.activeArtistIds)) studioState.activeArtistIds = saved.activeArtistIds;
           if (Array.isArray(saved.charCards)) studioState.charCards = saved.charCards;
           if (Array.isArray(saved.activeCharIds)) studioState.activeCharIds = saved.activeCharIds;
           if (saved.charCoords) studioState.charCoords = saved.charCoords;
@@ -4540,6 +4600,7 @@
             profiles: studioState.profiles,
             activeProfileId: studioState.activeProfileId,
             artistPresets: studioState.artistPresets,
+            activeArtistIds: studioState.activeArtistIds,
             charCards: studioState.charCards,
             activeCharIds: studioState.activeCharIds,
             charCoords: studioState.charCoords,
@@ -4571,16 +4632,20 @@
       function switchWorkspace(mode) {
         studioState.activeWorkspace = mode;
         $('studioWorkspace').classList.toggle('hidden', mode !== 'studio');
+        $('libraryWorkspace').classList.toggle('hidden', mode !== 'library');
         $('galleryWorkspace').classList.toggle('hidden', mode !== 'gallery');
         $('protectWorkspace').classList.toggle('hidden', mode !== 'protect');
         $('btnWorkspaceStudio').classList.toggle('active', mode === 'studio');
+        $('btnWorkspaceLibrary').classList.toggle('active', mode === 'library');
         $('btnWorkspaceGallery').classList.toggle('active', mode === 'gallery');
         $('btnWorkspaceProtect').classList.toggle('active', mode === 'protect');
         updateMobilePipVisibility();
         if (mode === 'protect' && state.images.length) renderPreview();
         if (mode === 'gallery') renderGalleryPage();
+        if (mode === 'library') renderLibraryPage();
       }
       $('btnWorkspaceStudio').onclick = () => switchWorkspace('studio');
+      $('btnWorkspaceLibrary').onclick = () => switchWorkspace('library');
       $('btnWorkspaceGallery').onclick = () => switchWorkspace('gallery');
       $('btnWorkspaceProtect').onclick = () => switchWorkspace('protect');
 
@@ -4760,49 +4825,150 @@
         return `${raw}/ai/generate-image`;
       }
 
+      function estimateAnlasPerImage() {
+        const m = getEffectiveModel();
+        const med = isV5Medium(m);
+        const w = Math.max(64, Number($('studioWidth').value) || 832);
+        const h = Math.max(64, Number($('studioHeight').value) || 1216);
+        const steps = med ? 14 : (Number($('studioSteps').value) || 28);
+        const pixels = w * h;
+        // Standard NAI Opus free band: <= 1,048,576 px (e.g. 832x1216 / 1024x1024) & <= 28 steps
+        const baseCost = Math.max(11, Math.round((pixels / (832 * 1216)) * (steps / 28) * 19));
+        const refExtra = studioState.preciseRefs.length * 5;
+        return {
+          perImg: (med ? Math.max(11, Math.round(baseCost * 0.58)) : baseCost) + refExtra,
+          isOpusFreeBand: pixels <= 1048576 && steps <= 28 && studioState.preciseRefs.length === 0
+        };
+      }
+
       $('btnTestConn').onclick = async () => {
         $('btnSaveConn').click();
         const prof = getActiveProfile();
         const box = $('connTestResult');
+        const pill = $('studioQuotaPill');
         box.classList.remove('hidden');
         if (!prof.apiKey) {
           box.textContent = '请先填写 API Key。';
           return;
         }
         const base = (prof.baseUrl || 'https://image.novelai.net').replace(/\/ai\/generate-image.*$/, '').replace(/\/+$/, '');
-        box.textContent = '正在测试连接...';
+        box.textContent = '正在测速并查询额度...';
+        const t0 = performance.now();
         try {
           const url = prof.type === 'openai-compat' ? `${base.replace(/\/v1$/, '')}/v1/models` : `${base}/user/subscription`;
           const res = await fetch(url, {
             method: 'GET',
             headers: { 'Authorization': `Bearer ${prof.apiKey}` }
           });
+          const ms = Math.round(performance.now() - t0);
           if (!res.ok) {
-            box.textContent = `接口返回状态 ${res.status}（部分拼车中转仅开放生图端点、不支持查额度，可直接尝试生图验证）。`;
+            box.textContent = `连接延迟 ${ms}ms · 状态 ${res.status}（部分拼车中转未开放查额度接口，可直接尝试生图）。`;
             return;
           }
           const data = await res.json().catch(() => null);
+          const est = estimateAnlasPerImage();
+          const lines = [`连接成功 · 延迟 ${ms} ms`];
+
           if (data && data.trainingStepsLeft) {
             const fixed = data.trainingStepsLeft.fixedTrainingStepsLeft || 0;
             const purchased = data.trainingStepsLeft.purchasedTrainingSteps || 0;
+            const totalAnlas = fixed + purchased;
             const tierNames = ['Free', 'Tablet', 'Scroll', 'Opus'];
-            box.textContent = `连接成功！订阅：${tierNames[data.tier] || data.tier} · 剩余 Anlas：${fixed + purchased}（订阅 ${fixed} + 永久 ${purchased}）`;
+            const tierName = tierNames[data.tier] || `Tier ${data.tier}`;
+            const estPaidCount = Math.floor(totalAnlas / Math.max(1, est.perImg));
+
+            lines.push(`订阅等级：${tierName}`);
+            lines.push(`可用 Anlas：${totalAnlas}（订阅 ${fixed} + 永久 ${purchased}）`);
+
+            // Check if V5 Opus usage percentage or extra usage is present
+            const v5Usage = data.perks?.v5Usage ?? data.usage?.percent ?? data.v5_usage_percent;
+            if (typeof v5Usage === 'number') {
+              lines.push(`V5 周期额度剩余：${v5Usage}%`);
+            }
+
+            if (data.tier === 3 && est.isOpusFreeBand) {
+              lines.push(`预计可生图：V4.5 标准尺寸不限次；V5 按周期额度扣减；纯用 Anlas 约可生成 ${estPaidCount} 张（按当前尺寸约 ${est.perImg} Anlas/张）`);
+            } else {
+              lines.push(`预计还可生成：约 ${estPaidCount} 张（按当前参数估算约 ${est.perImg} Anlas/张）`);
+            }
+            if (pill) {
+              pill.textContent = `Anlas ${totalAnlas} · 约 ${estPaidCount} 张`;
+              pill.classList.remove('hidden');
+            }
+          } else if (data && typeof data === 'object') {
+            // Generic third-party relay quota fields detection
+            const quotaVal = data.remaining ?? data.balance ?? data.quota ?? data.anlas ?? data.credits ?? data.points ?? data.data?.balance ?? data.data?.remaining;
+            const countVal = data.remaining_images ?? data.images_left ?? data.count;
+            if (countVal != null) {
+              lines.push(`中转剩余次数：约 ${countVal} 张`);
+              if (pill) { pill.textContent = `剩余约 ${countVal} 张`; pill.classList.remove('hidden'); }
+            } else if (typeof quotaVal === 'number') {
+              const estCnt = Math.floor(quotaVal / Math.max(1, est.perImg));
+              lines.push(`中转返回额度：${quotaVal}（按 ~${est.perImg}/张估算约可生 ${estCnt} 张）`);
+              if (pill) { pill.textContent = `额度 ${quotaVal}`; pill.classList.remove('hidden'); }
+            } else {
+              lines.push('接口响应正常，但该中转未返回标准额度字段。');
+            }
           } else {
-            box.textContent = '连接通畅！接口正常响应。';
+            lines.push('接口正常响应。');
           }
+          box.innerHTML = lines.map(l => `<div>${l}</div>`).join('');
         } catch (err) {
           box.textContent = '请求未连通：可能是地址填错、网络不通，或该站点未开放浏览器直接访问。';
         }
       };
 
-      // ---- Artist Presets ----
+      // ---- Artist Presets (with Positive + Negative UC + Edit) ----
+      let editingArtistId = null;
+
+      function toggleTagString(textarea, chunk, shouldAdd) {
+        if (!chunk) return;
+        if (!shouldAdd) {
+          textarea.value = textarea.value
+            .replace(chunk, '')
+            .replace(/,\s*,+/g, ',')
+            .replace(/^\s*,\s*|\s*,\s*$/g, '')
+            .trim();
+        } else if (!textarea.value.includes(chunk)) {
+          textarea.value = textarea.value.trim()
+            ? `${textarea.value.trim().replace(/,\s*$/, '')}, ${chunk}`
+            : chunk;
+        }
+      }
+
+      function updateActiveComboBar() {
+        const bar = $('studioActiveComboBar');
+        const txt = $('studioActiveComboText');
+        if (!bar || !txt) return;
+        const activeArtists = studioState.activeArtistIds
+          .map(id => studioState.artistPresets.find(x => x.id === id))
+          .filter(Boolean);
+        const activeChars = studioState.activeCharIds
+          .map(id => studioState.charCards.find(x => x.id === id))
+          .filter(Boolean);
+        const parts = [];
+        if (activeArtists.length) parts.push(`画师串：${activeArtists.map(a => a.name).join(' + ')}`);
+        if (activeChars.length) parts.push(`角色：${activeChars.map(c => c.name).join('、')}`);
+        bar.classList.toggle('hidden', parts.length === 0);
+        txt.textContent = parts.length ? `生图将自动组合 · ${parts.join('  |  ')}` : '';
+      }
+
+      if ($('btnClearActiveCombo')) {
+        $('btnClearActiveCombo').onclick = () => {
+          studioState.activeArtistIds = [];
+          studioState.activeCharIds = [];
+          renderArtistPresets();
+          renderCharCards();
+          saveStudioStorage();
+        };
+      }
+
       function renderArtistPresets() {
         const list = $('artistPresetList');
         list.innerHTML = '';
-        const currentPrompt = $('studioPrompt').value;
         studioState.artistPresets.forEach(p => {
           const chip = document.createElement('div');
-          const active = currentPrompt.includes(p.tags);
+          const active = studioState.activeArtistIds.includes(p.id);
           chip.className = `preset-chip ${active ? 'active' : ''}`;
           if (p.thumb) {
             const th = document.createElement('img');
@@ -4811,31 +4977,43 @@
             chip.appendChild(th);
           }
           const label = document.createElement('span');
-          label.textContent = p.name;
+          label.textContent = p.uc ? `${p.name} · 含负向` : p.name;
           label.onclick = () => {
-            const ta = $('studioPrompt');
-            if (ta.value.includes(p.tags)) {
-              ta.value = ta.value.replace(p.tags, '').replace(/,\s*,/g, ',').replace(/^,\s*|,\s*$/g, '').trim();
+            if (active) {
+              studioState.activeArtistIds = studioState.activeArtistIds.filter(id => id !== p.id);
             } else {
-              ta.value = ta.value.trim() ? `${ta.value.trim().replace(/,\s*$/, '')}, ${p.tags}` : p.tags;
+              studioState.activeArtistIds.push(p.id);
             }
             renderArtistPresets();
             saveStudioStorage();
           };
+          const editBtn = document.createElement('button');
+          editBtn.type = 'button';
+          editBtn.title = '编辑此画师串';
+          editBtn.innerHTML = '<svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg>';
+          editBtn.className = 'ml-0.5 opacity-60 hover:opacity-100 inline-flex items-center';
+          editBtn.onclick = (ev) => {
+            ev.stopPropagation();
+            openArtistModal(p);
+          };
           const del = document.createElement('button');
           del.type = 'button';
           del.textContent = '×';
-          del.className = 'ml-0.5 opacity-60 hover:opacity-100';
+          del.className = 'opacity-60 hover:opacity-100';
           del.onclick = (ev) => {
             ev.stopPropagation();
             studioState.artistPresets = studioState.artistPresets.filter(x => x.id !== p.id);
+            studioState.activeArtistIds = studioState.activeArtistIds.filter(id => id !== p.id);
             renderArtistPresets();
             saveStudioStorage();
           };
           chip.appendChild(label);
+          chip.appendChild(editBtn);
           chip.appendChild(del);
           list.appendChild(chip);
         });
+        updateActiveComboBar();
+        if (typeof renderLibraryPage === "function") renderLibraryPage();
       }
 
       function setArtistModalThumb(dataUrl) {
@@ -4853,13 +5031,22 @@
         const im = new Image();
         im.onload = () => {
           const c = document.createElement('canvas');
-          const s = 128; c.width = s; c.height = s;
+          const s = 320; c.width = s; c.height = s;
           const ctx = c.getContext('2d');
           const m = Math.min(im.width, im.height);
           ctx.drawImage(im, (im.width - m) / 2, (im.height - m) / 2, m, m, 0, 0, s, s);
           cb(c.toDataURL('image/jpeg', 0.82));
         };
         im.src = dataUrl;
+      }
+      function openArtistModal(preset) {
+        editingArtistId = preset ? preset.id : null;
+        $('artistModalTitle').textContent = preset ? '编辑画师串 / 预设胶囊' : '新增画师串 / 预设胶囊';
+        $('artistModalName').value = preset ? (preset.name || '') : '';
+        $('artistModalTags').value = preset ? (preset.tags || '') : '';
+        $('artistModalUc').value = preset ? (preset.uc || '') : '';
+        setArtistModalThumb(preset ? (preset.thumb || '') : '');
+        $('artistModal').classList.remove('hidden');
       }
       $('artistModalThumbInput').onchange = (e) => {
         const f = e.target.files[0];
@@ -4877,23 +5064,29 @@
           }
         });
       };
-      $('btnAddArtistPreset').onclick = () => {
-        $('artistModalName').value = '';
-        $('artistModalTags').value = '';
-        setArtistModalThumb('');
-        $('artistModal').classList.remove('hidden');
-      };
+      $('btnAddArtistPreset').onclick = () => openArtistModal(null);
       $('btnCloseArtistModal').onclick = () => $('artistModal').classList.add('hidden');
       $('btnCancelArtistModal').onclick = () => $('artistModal').classList.add('hidden');
       $('btnSaveArtistModal').onclick = () => {
         const name = $('artistModalName').value.trim();
         const tags = $('artistModalTags').value.trim();
-        if (!name || !tags) { showToast('请填写名称和提示词'); return; }
-        studioState.artistPresets.push({ id: 'art_' + Date.now(), name, tags, thumb: studioState.editingArtistThumb });
+        const uc = $('artistModalUc').value.trim();
+        if (!name || (!tags && !uc)) { showToast('请填写名称，以及至少一项正向或负向提示词'); return; }
+        if (editingArtistId) {
+          const target = studioState.artistPresets.find(x => x.id === editingArtistId);
+          if (target) {
+            target.name = name;
+            target.tags = tags;
+            target.uc = uc;
+            target.thumb = studioState.editingArtistThumb;
+          }
+        } else {
+          studioState.artistPresets.push({ id: 'art_' + Date.now(), name, tags, uc, thumb: studioState.editingArtistThumb });
+        }
         $('artistModal').classList.add('hidden');
         renderArtistPresets();
         saveStudioStorage();
-        showToast('预设已保存');
+        showToast('画师串预设已保存');
       };
 
       // ---- Character Cards ----
@@ -5009,6 +5202,8 @@
           }
           slotsWrap.appendChild(row);
         });
+        updateActiveComboBar();
+        if (typeof renderLibraryPage === "function") renderLibraryPage();
       }
 
       function openCharModal(card) {
@@ -5036,7 +5231,7 @@
           const im = new Image();
           im.onload = () => {
             const c = document.createElement('canvas');
-            const s = 128;
+            const s = 320;
             c.width = s; c.height = s;
             const ctx = c.getContext('2d');
             const minSide = Math.min(im.width, im.height);
@@ -5168,7 +5363,7 @@
           const chip = document.createElement('div');
           chip.className = 'preset-chip';
           const lbl = document.createElement('span');
-          lbl.textContent = `🎨 ${g.name} (${g.items.length})`;
+          lbl.textContent = `${g.name} (${g.items.length})`;
           lbl.onclick = () => {
             studioState.vibes = JSON.parse(JSON.stringify(g.items));
             renderVibeUI();
@@ -5565,14 +5760,23 @@
         const qualityOn = $('studioQualityToggle').checked;
         const ucPresetIdx = Number($('studioUcPreset').value);
 
-        let basePrompt = $('studioPrompt').value.trim();
+        const activeArtists = studioState.activeArtistIds
+          .map(id => studioState.artistPresets.find(a => a.id === id))
+          .filter(Boolean);
+        const artistPosParts = activeArtists.map(a => (a.tags || '').trim()).filter(Boolean);
+        const artistNegParts = activeArtists.map(a => (a.uc || '').trim()).filter(Boolean);
+
+        const userPrompt = $('studioPrompt').value.trim();
+        let basePrompt = [...artistPosParts, userPrompt].filter(Boolean).join(', ');
         if (qualityOn && !basePrompt.includes('very aesthetic')) {
           basePrompt = basePrompt ? `${basePrompt}, masterpiece, best quality, very aesthetic` : 'masterpiece, best quality, very aesthetic';
         }
-        let baseUc = $('studioUc').value.trim();
-        if (!med && UC_PRESETS[String(ucPresetIdx)]) {
-          baseUc = baseUc ? `${UC_PRESETS[String(ucPresetIdx)]}, ${baseUc}` : UC_PRESETS[String(ucPresetIdx)];
-        }
+        const userUc = $('studioUc').value.trim();
+        const ucParts = [];
+        if (!med && UC_PRESETS[String(ucPresetIdx)]) ucParts.push(UC_PRESETS[String(ucPresetIdx)]);
+        ucParts.push(...artistNegParts);
+        if (userUc) ucParts.push(userUc);
+        let baseUc = ucParts.filter(Boolean).join(', ');
 
         const activeChars = studioState.activeCharIds
           .map(id => studioState.charCards.find(c => c.id === id))
@@ -5750,6 +5954,7 @@
             studioState.currentHistoryId = item.id;
             renderStudioStage();
             renderStudioHistory();
+      renderLibraryPage();
       idbLoadAll().then(items => {
         studioState.galleryItems = items;
         renderGalleryPage();
@@ -5788,8 +5993,8 @@
           showStudioError('请先填写有效的接口地址 (Base URL)。');
           return;
         }
-        if (!$('studioPrompt').value.trim() && !studioState.activeCharIds.length) {
-          showStudioError('请先输入提示词，或点选至少一张角色卡。');
+        if (!$('studioPrompt').value.trim() && !studioState.activeCharIds.length && !studioState.activeArtistIds.length) {
+          showStudioError('请先输入提示词，或点选画师串 / 角色卡。');
           return;
         }
 
@@ -5963,7 +6168,7 @@
         if (!el) return;
         el.addEventListener('change', saveStudioStorage);
         if (el.tagName === 'TEXTAREA' || el.type === 'text') el.addEventListener('input', () => {
-          if (id === 'studioPrompt') renderArtistPresets();
+          if (id === 'studioPrompt' || id === 'studioUc') renderArtistPresets();
           saveStudioStorage();
         });
       });
@@ -6029,7 +6234,7 @@
         const grid = $('galleryGrid');
         grid.innerHTML = '';
         if (!items.length) {
-          grid.innerHTML = '<div class="col-span-full ui-panel p-8 text-center text-xs ui-text-muted">图库还是空的～去「✦ 生图」生成图片，或者点右上角「+ 从相册存入图库」都会保存在这里。</div>';
+          grid.innerHTML = '<div class="col-span-full ui-panel p-8 text-center text-xs ui-text-muted">图库还是空的～去「生图」页生成图片，或者点右上角「+ 从相册存入图库」都会保存在这里。</div>';
           return;
         }
         items.forEach(item => {
@@ -6292,6 +6497,230 @@
           }
         });
       };
+
+
+      // ---- Asset Library Page (画师串 / 角色预设 / Vibe 组) ----
+      let activeLibTab = 'artist';
+      function switchLibTab(tab) {
+        activeLibTab = tab;
+        $('btnLibTabArtist').classList.toggle('active', tab === 'artist');
+        $('btnLibTabChar').classList.toggle('active', tab === 'char');
+        $('btnLibTabVibe').classList.toggle('active', tab === 'vibe');
+        $('libPanelArtist').classList.toggle('hidden', tab !== 'artist');
+        $('libPanelChar').classList.toggle('hidden', tab !== 'char');
+        $('libPanelVibe').classList.toggle('hidden', tab !== 'vibe');
+      }
+      $('btnLibTabArtist').onclick = () => switchLibTab('artist');
+      $('btnLibTabChar').onclick = () => switchLibTab('char');
+      $('btnLibTabVibe').onclick = () => switchLibTab('vibe');
+      $('btnLibNewArtist').onclick = () => openArtistModal(null);
+      $('btnLibNewChar').onclick = () => openCharModal(null);
+      $('btnLibGoVibe').onclick = () => {
+        switchWorkspace('studio');
+        switchStudioTab('stab-refs');
+      };
+
+      function renderLibraryPage() {
+        $('libCountArtist').textContent = String(studioState.artistPresets.length);
+        $('libCountChar').textContent = String(studioState.charCards.length);
+        $('libCountVibe').textContent = String(studioState.vibeGroups.length);
+
+        // 1. Artist Presets Grid
+        const aGrid = $('libArtistGrid');
+        aGrid.innerHTML = '';
+        if (!studioState.artistPresets.length) {
+          aGrid.innerHTML = '<div class="col-span-full ui-panel p-8 text-center text-xs ui-text-muted">还没有保存画师串，点右上角「+ 新建画师串」存一组带例图的画风吧。</div>';
+        } else {
+          studioState.artistPresets.forEach(p => {
+            const active = studioState.activeArtistIds.includes(p.id);
+            const card = document.createElement('div');
+            card.className = `ui-panel overflow-hidden flex flex-col transition ${active ? 'ring-2 ring-zinc-900 dark:ring-zinc-100' : ''}`;
+
+            const cover = document.createElement('div');
+            cover.className = 'relative aspect-square checkerboard overflow-hidden cursor-pointer flex items-center justify-center';
+            if (p.thumb) {
+              cover.innerHTML = `<img src="${p.thumb}" class="w-full h-full object-cover" />`;
+            } else {
+              cover.innerHTML = '<div class="flex flex-col items-center gap-1 ui-text-muted"><svg class="w-7 h-7 opacity-60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r="1" fill="currentColor"/><circle cx="13" cy="8.5" r="1" fill="currentColor"/><circle cx="16" cy="11.5" r="1" fill="currentColor"/><path d="M14.5 16.5a2 2 0 0 1-2.5 2c-1.5-.3-2-1.8-1-2.8"/></svg><span class="text-[10px]">点此添加例图</span></div>';
+            }
+            if (active) {
+              const badge = document.createElement('span');
+              badge.className = 'absolute top-2 left-2 px-2 py-0.5 rounded-full text-[10px] font-medium bg-zinc-900 text-white dark:bg-white dark:text-zinc-900';
+              badge.textContent = '已启用';
+              cover.appendChild(badge);
+            }
+            cover.onclick = () => openArtistModal(p);
+
+            const body = document.createElement('div');
+            body.className = 'p-2.5 flex flex-col gap-1.5 flex-1';
+            const title = document.createElement('div');
+            title.className = 'text-xs font-semibold ui-text-primary truncate cursor-pointer';
+            title.textContent = p.name;
+            title.onclick = () => openArtistModal(p);
+
+            const desc = document.createElement('div');
+            desc.className = 'text-[10px] ui-text-muted line-clamp-2 leading-relaxed min-h-[28px] cursor-pointer';
+            desc.textContent = p.tags || (p.uc ? `负向：${p.uc}` : '暂无内容');
+            desc.onclick = () => openArtistModal(p);
+
+            const btns = document.createElement('div');
+            btns.className = 'flex items-center gap-1.5 pt-1 mt-auto';
+            const toggleBtn = document.createElement('button');
+            toggleBtn.type = 'button';
+            toggleBtn.className = `${active ? 'ui-btn-primary' : 'ui-btn'} flex-1 py-1 rounded-md text-[11px] font-medium`;
+            toggleBtn.textContent = active ? '已启用' : '启用';
+            toggleBtn.onclick = () => {
+              if (active) studioState.activeArtistIds = studioState.activeArtistIds.filter(id => id !== p.id);
+              else studioState.activeArtistIds.push(p.id);
+              renderArtistPresets();
+              saveStudioStorage();
+            };
+            const editBtn = document.createElement('button');
+            editBtn.type = 'button';
+            editBtn.className = 'ui-btn px-2.5 py-1 rounded-md text-[11px]';
+            editBtn.textContent = '编辑';
+            editBtn.onclick = () => openArtistModal(p);
+
+            btns.appendChild(toggleBtn);
+            btns.appendChild(editBtn);
+            body.appendChild(title);
+            body.appendChild(desc);
+            body.appendChild(btns);
+            card.appendChild(cover);
+            card.appendChild(body);
+            aGrid.appendChild(card);
+          });
+        }
+
+        // 2. Character Presets Grid
+        const cGrid = $('libCharGrid');
+        cGrid.innerHTML = '';
+        if (!studioState.charCards.length) {
+          cGrid.innerHTML = '<div class="col-span-full ui-panel p-8 text-center text-xs ui-text-muted">还没有角色预设，点右上角「+ 新建角色」存好你的常用 OC / 角色吧。</div>';
+        } else {
+          studioState.charCards.forEach(c => {
+            const active = studioState.activeCharIds.includes(c.id);
+            const card = document.createElement('div');
+            card.className = `ui-panel overflow-hidden flex flex-col transition ${active ? 'ring-2 ring-zinc-900 dark:ring-zinc-100' : ''}`;
+
+            const cover = document.createElement('div');
+            cover.className = 'relative aspect-square checkerboard overflow-hidden cursor-pointer flex items-center justify-center';
+            if (c.avatar) {
+              cover.innerHTML = `<img src="${c.avatar}" class="w-full h-full object-cover" />`;
+            } else {
+              cover.innerHTML = '<div class="flex flex-col items-center gap-1 ui-text-muted"><svg class="w-7 h-7 opacity-60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-3.3 3.6-6 8-6s8 2.7 8 6"/></svg><span class="text-[10px]">点此添加人设图</span></div>';
+            }
+            if (active) {
+              const badge = document.createElement('span');
+              badge.className = 'absolute top-2 left-2 px-2 py-0.5 rounded-full text-[10px] font-medium bg-zinc-900 text-white dark:bg-white dark:text-zinc-900';
+              badge.textContent = '出镜中';
+              cover.appendChild(badge);
+            }
+            cover.onclick = () => openCharModal(c);
+
+            const body = document.createElement('div');
+            body.className = 'p-2.5 flex flex-col gap-1.5 flex-1';
+            const title = document.createElement('div');
+            title.className = 'text-xs font-semibold ui-text-primary truncate cursor-pointer';
+            title.textContent = c.name;
+            title.onclick = () => openCharModal(c);
+
+            const desc = document.createElement('div');
+            desc.className = 'text-[10px] ui-text-muted line-clamp-2 leading-relaxed min-h-[28px] cursor-pointer';
+            desc.textContent = c.prompt;
+            desc.onclick = () => openCharModal(c);
+
+            const btns = document.createElement('div');
+            btns.className = 'flex items-center gap-1.5 pt-1 mt-auto';
+            const toggleBtn = document.createElement('button');
+            toggleBtn.type = 'button';
+            toggleBtn.className = `${active ? 'ui-btn-primary' : 'ui-btn'} flex-1 py-1 rounded-md text-[11px] font-medium`;
+            toggleBtn.textContent = active ? '出镜中' : '选用角色';
+            toggleBtn.onclick = () => {
+              if (active) {
+                studioState.activeCharIds = studioState.activeCharIds.filter(id => id !== c.id);
+              } else {
+                if (studioState.activeCharIds.length >= 6) { showToast('单张图最多同时启用 6 个角色槽'); return; }
+                studioState.activeCharIds.push(c.id);
+                if (!studioState.charCoords[c.id]) studioState.charCoords[c.id] = { x: 0.5, y: 0.5 };
+              }
+              renderCharCards();
+              saveStudioStorage();
+            };
+            const editBtn = document.createElement('button');
+            editBtn.type = 'button';
+            editBtn.className = 'ui-btn px-2.5 py-1 rounded-md text-[11px]';
+            editBtn.textContent = '编辑';
+            editBtn.onclick = () => openCharModal(c);
+
+            btns.appendChild(toggleBtn);
+            btns.appendChild(editBtn);
+            body.appendChild(title);
+            body.appendChild(desc);
+            body.appendChild(btns);
+            card.appendChild(cover);
+            card.appendChild(body);
+            cGrid.appendChild(card);
+          });
+        }
+
+        // 3. Vibe Groups Grid
+        const vGrid = $('libVibeGrid');
+        vGrid.innerHTML = '';
+        if (!studioState.vibeGroups.length) {
+          vGrid.innerHTML = '<div class="col-span-full ui-panel p-8 text-center text-xs ui-text-muted">这里为你留好了 Vibe 组的位置～需要时去「生图 → 参考/Vibe」添加参考图并点「存为 Vibe 组」就会出现在这里。</div>';
+        } else {
+          studioState.vibeGroups.forEach(g => {
+            const card = document.createElement('div');
+            card.className = 'ui-panel p-3 flex flex-col gap-2.5';
+
+            const thumbs = document.createElement('div');
+            thumbs.className = 'grid grid-cols-3 gap-1.5';
+            g.items.slice(0, 3).forEach(it => {
+              const t = document.createElement('div');
+              t.className = 'aspect-square rounded-lg overflow-hidden checkerboard border ui-divider';
+              if (it.dataUrl) t.innerHTML = `<img src="${it.dataUrl}" class="w-full h-full object-cover" />`;
+              thumbs.appendChild(t);
+            });
+
+            const head = document.createElement('div');
+            head.className = 'flex items-center justify-between gap-2';
+            head.innerHTML = `<span class="text-xs font-semibold ui-text-primary truncate">${g.name}</span><span class="text-[10px] ui-text-muted shrink-0">${g.items.length} 张参考</span>`;
+
+            const btns = document.createElement('div');
+            btns.className = 'flex items-center gap-1.5';
+            const loadBtn = document.createElement('button');
+            loadBtn.type = 'button';
+            loadBtn.className = 'ui-btn-primary flex-1 py-1.5 rounded-lg text-[11px] font-medium';
+            loadBtn.textContent = '载入此 Vibe 组';
+            loadBtn.onclick = () => {
+              studioState.vibes = JSON.parse(JSON.stringify(g.items));
+              renderVibeUI();
+              switchWorkspace('studio');
+              switchStudioTab('stab-refs');
+              showToast(`已载入 Vibe 组：${g.name}`);
+            };
+            const delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.className = 'ui-btn px-2.5 py-1.5 rounded-lg text-[11px] text-red-500';
+            delBtn.textContent = '删除';
+            delBtn.onclick = () => {
+              studioState.vibeGroups = studioState.vibeGroups.filter(x => x.id !== g.id);
+              renderVibeUI();
+              renderLibraryPage();
+              saveStudioStorage();
+              showToast('已删除 Vibe 组');
+            };
+            btns.appendChild(loadBtn);
+            btns.appendChild(delBtn);
+
+            card.appendChild(thumbs);
+            card.appendChild(head);
+            card.appendChild(btns);
+            vGrid.appendChild(card);
+          });
+        }
+      }
 
       // Boot Studio
       loadStudioStorage();
