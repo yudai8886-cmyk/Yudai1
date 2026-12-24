@@ -6007,11 +6007,6 @@
             studioState.currentHistoryId = item.id;
             renderStudioStage();
             renderStudioHistory();
-      renderLibraryPage();
-      idbLoadAll().then(items => {
-        studioState.galleryItems = items;
-        renderGalleryPage();
-      });
           };
           strip.appendChild(btn);
         });
@@ -6839,6 +6834,11 @@
       updateModelAdaptation();
       renderStudioStage();
       renderStudioHistory();
+      renderLibraryPage();
+      idbLoadAll().then(items => {
+        studioState.galleryItems = items;
+        renderGalleryPage();
+      });
     })();
   </script>
 </body>
