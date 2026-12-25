@@ -1942,7 +1942,49 @@
               <option value="polaroid">📸 经典拍立得相纸框</option>
               <option value="snsCard">📕 INS / 小红书晒图卡</option>
               <option value="filmStrip">🎬 35mm 复古胶片框</option>
+              <option value="customPng">自定义透明底 PNG 模板</option>
             </select>
+          </div>
+
+          <!-- Custom Transparent PNG Frame Template Panel -->
+          <div id="customFramePanel" class="ui-well p-3 flex flex-col gap-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <svg class="w-3.5 h-3.5 ui-text-secondary shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 15l5-5 4 4 5-6 4 5"/></svg>
+                <span class="text-xs font-medium ui-text-primary truncate">自定义 PNG 预览模板</span>
+              </div>
+              <button type="button" id="btnUploadCustomFrame" class="ui-btn px-2.5 py-1 rounded-lg text-[11px] font-medium shrink-0">上传模板</button>
+              <input id="customFrameInput" type="file" accept="image/png,image/webp" class="hidden" />
+            </div>
+
+            <div id="customFrameActiveRow" class="hidden flex items-center gap-2.5 ui-subcard p-2">
+              <div class="w-11 h-11 rounded-lg border ui-border overflow-hidden shrink-0 flex items-center justify-center" style="background-image:linear-gradient(45deg,#e4e4e7 25%,transparent 25%),linear-gradient(-45deg,#e4e4e7 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#e4e4e7 75%),linear-gradient(-45deg,transparent 75%,#e4e4e7 75%);background-size:8px 8px;background-position:0 0,0 4px,4px -4px,-4px 0;">
+                <img id="customFrameThumb" class="max-w-full max-h-full object-contain" alt="自定义模板预览" />
+              </div>
+              <div class="flex-1 min-w-0 flex flex-col gap-1.5">
+                <input id="customFrameName" type="text" placeholder="给模板起个名字..." class="ui-input w-full px-2 py-1 text-[11px]" />
+                <div class="flex items-center gap-1.5">
+                  <button type="button" id="btnSaveCustomFrame" class="ui-btn-primary px-2 py-1 rounded-md text-[10px] font-medium">保存模板</button>
+                  <button type="button" id="btnClearCustomFrame" class="ui-btn px-2 py-1 rounded-md text-[10px]">清除当前</button>
+                </div>
+              </div>
+            </div>
+
+            <div id="customFrameLayerRow" class="hidden flex items-center justify-between gap-2">
+              <span class="text-[11px] ui-text-secondary shrink-0">叠加层级</span>
+              <select id="customFrameLayerMode" class="ui-select px-2 py-1 text-[11px] flex-1 max-w-[190px]">
+                <option value="overlay">模板在上（镂空遮罩框）</option>
+                <option value="underlay">模板在下（底图 / 衬纸）</option>
+              </select>
+            </div>
+
+            <div id="savedCustomFramesWrap" class="hidden flex flex-col gap-1.5 pt-1 border-t ui-border">
+              <div class="flex items-center justify-between">
+                <span class="text-[10px] font-medium ui-text-muted">已保存模板（点击切换）</span>
+                <span id="savedCustomFramesCount" class="text-[10px] ui-text-muted">0 个</span>
+              </div>
+              <div id="savedCustomFramesList" class="grid grid-cols-3 gap-1.5"></div>
+            </div>
           </div>
 
           <div>
@@ -3615,6 +3657,50 @@
         return wrapTilt(out);
       }
 
+      // ---- Custom Transparent PNG Frame Template ----
+      if (frame === 'customPng') {
+        const tplImg = window.__customFrameState && window.__customFrameState.activeImg;
+        if (!tplImg || !tplImg.naturalWidth) return srcCanvas;
+        const maxEdge = 2400;
+        let tw = tplImg.naturalWidth;
+        let th = tplImg.naturalHeight;
+        if (Math.max(tw, th) > maxEdge) {
+          const r = maxEdge / Math.max(tw, th);
+          tw = Math.round(tw * r);
+          th = Math.round(th * r);
+        }
+        out.width = tw;
+        out.height = th;
+        ctx = out.getContext('2d');
+        if (!transparentBg) {
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, tw, th);
+        }
+        const layerMode = ($('customFrameLayerMode') && $('customFrameLayerMode').value) || 'overlay';
+        const drawArt = () => {
+          const autoCover = $('frameAutoCover') ? $('frameAutoCover').checked : true;
+          const zoom = ($('frameZoom') ? Number($('frameZoom').value) : 100) / 100;
+          const oxPct = ($('frameOffsetX') ? Number($('frameOffsetX').value) : 0) / 100;
+          const oyPct = ($('frameOffsetY') ? Number($('frameOffsetY').value) : 0) / 100;
+          const baseScale = autoCover ? Math.max(tw / w, th / h) : Math.min(tw / w, th / h);
+          const drawW = w * baseScale * zoom;
+          const drawH = h * baseScale * zoom;
+          const maxPanX = Math.max(tw * 0.45, Math.abs(drawW - tw) * 0.6);
+          const maxPanY = Math.max(th * 0.45, Math.abs(drawH - th) * 0.6);
+          const px = (tw - drawW) / 2 + oxPct * maxPanX;
+          const py = (th - drawH) / 2 + oyPct * maxPanY;
+          ctx.drawImage(srcCanvas, px, py, drawW, drawH);
+        };
+        if (layerMode === 'underlay') {
+          ctx.drawImage(tplImg, 0, 0, tw, th);
+          drawArt();
+        } else {
+          drawArt();
+          ctx.drawImage(tplImg, 0, 0, tw, th);
+        }
+        return wrapTilt(out);
+      }
+
       // ---- 35mm Film Strip ----
       if (frame === 'filmStrip') {
         const sw = Math.round(w * 0.095), tb = Math.round(w * 0.062);
@@ -3755,7 +3841,7 @@
       // Remove rectangular CSS shadow for transparent floating frames (doublePolaroid / tilt)
       const ft = $('frameType').value;
       const tBg = $('frameTransparentBg') ? $('frameTransparentBg').checked : true;
-      const isFloatingFrame = !state.compareOriginal && ((tBg && ['doublePolaroid', 'desktopWindow', 'scrapbookPolaroid'].includes(ft)) || (ft !== 'none' && $('frameTilt').checked && tBg));
+      const isFloatingFrame = !state.compareOriginal && ((tBg && ['doublePolaroid', 'desktopWindow', 'scrapbookPolaroid', 'customPng'].includes(ft)) || (ft !== 'none' && $('frameTilt').checked && tBg));
       pc.classList.toggle('shadow-lg', !isFloatingFrame);
       pc.classList.toggle('rounded-lg', !isFloatingFrame);
 
@@ -6846,6 +6932,225 @@
       idbLoadAll().then(items => {
         studioState.galleryItems = items;
         renderGalleryPage();
+      });
+
+      // ---- Custom Transparent PNG Preview Templates (IndexedDB persisted) ----
+      const FRAME_IDB_NAME = 'NAI_Private_Studio_Frames_DB';
+      const FRAME_IDB_STORE = 'frames';
+      let frameDbPromise = null;
+      window.__customFrameState = {
+        activeId: null,
+        activeName: '',
+        activeDataUrl: '',
+        activeImg: null,
+        saved: []
+      };
+
+      function openFramesDB() {
+        if (frameDbPromise) return frameDbPromise;
+        frameDbPromise = new Promise((resolve) => {
+          try {
+            const req = indexedDB.open(FRAME_IDB_NAME, 1);
+            req.onupgradeneeded = (e) => {
+              const db = e.target.result;
+              if (!db.objectStoreNames.contains(FRAME_IDB_STORE)) {
+                db.createObjectStore(FRAME_IDB_STORE, { keyPath: 'id' });
+              }
+            };
+            req.onsuccess = (e) => resolve(e.target.result);
+            req.onerror = () => resolve(null);
+          } catch (e) { resolve(null); }
+        });
+        return frameDbPromise;
+      }
+
+      async function framesLoadAll() {
+        const db = await openFramesDB();
+        if (!db) return [];
+        return new Promise((resolve) => {
+          const tx = db.transaction(FRAME_IDB_STORE, 'readonly');
+          const req = tx.objectStore(FRAME_IDB_STORE).getAll();
+          req.onsuccess = () => resolve((req.result || []).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)));
+          req.onerror = () => resolve([]);
+        });
+      }
+
+      async function framesPut(item) {
+        const db = await openFramesDB();
+        if (!db) return;
+        return new Promise((resolve) => {
+          const tx = db.transaction(FRAME_IDB_STORE, 'readwrite');
+          tx.objectStore(FRAME_IDB_STORE).put(item);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => resolve();
+        });
+      }
+
+      async function framesDelete(id) {
+        const db = await openFramesDB();
+        if (!db) return;
+        return new Promise((resolve) => {
+          const tx = db.transaction(FRAME_IDB_STORE, 'readwrite');
+          tx.objectStore(FRAME_IDB_STORE).delete(id);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => resolve();
+        });
+      }
+
+      function applyCustomFrameDataUrl(dataUrl, name, id = null, switchToCustom = true) {
+        const st = window.__customFrameState;
+        const img = new Image();
+        img.onload = () => {
+          st.activeId = id;
+          st.activeName = name || '自定义模板';
+          st.activeDataUrl = dataUrl;
+          st.activeImg = img;
+          $('customFrameThumb').src = dataUrl;
+          $('customFrameName').value = st.activeName;
+          $('customFrameActiveRow').classList.remove('hidden');
+          $('customFrameLayerRow').classList.remove('hidden');
+          if (switchToCustom) {
+            $('frameType').value = 'customPng';
+            syncFramePickButtons();
+          }
+          renderSavedCustomFrames();
+          renderPreview();
+        };
+        img.src = dataUrl;
+      }
+
+      function renderSavedCustomFrames() {
+        const st = window.__customFrameState;
+        const wrap = $('savedCustomFramesWrap');
+        const list = $('savedCustomFramesList');
+        const cnt = $('savedCustomFramesCount');
+        if (!st.saved.length) {
+          wrap.classList.add('hidden');
+          list.innerHTML = '';
+          cnt.textContent = '0 个';
+          return;
+        }
+        wrap.classList.remove('hidden');
+        cnt.textContent = `${st.saved.length} 个`;
+        list.innerHTML = '';
+        st.saved.forEach(item => {
+          const active = st.activeId === item.id;
+          const card = document.createElement('div');
+          card.className = `relative rounded-lg border p-1 cursor-pointer transition ${active ? 'border-zinc-900 dark:border-zinc-100 ring-1 ring-zinc-900/20 dark:ring-zinc-100/20 bg-zinc-50 dark:bg-zinc-800/60' : 'ui-border hover:border-zinc-400'}`;
+
+          const thumbWrap = document.createElement('div');
+          thumbWrap.className = 'w-full aspect-square rounded overflow-hidden flex items-center justify-center';
+          thumbWrap.style.cssText = 'background-image:linear-gradient(45deg,#e4e4e7 25%,transparent 25%),linear-gradient(-45deg,#e4e4e7 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#e4e4e7 75%),linear-gradient(-45deg,transparent 75%,#e4e4e7 75%);background-size:8px 8px;background-position:0 0,0 4px,4px -4px,-4px 0;';
+          const im = document.createElement('img');
+          im.src = item.dataUrl;
+          im.alt = item.name;
+          im.className = 'max-w-full max-h-full object-contain';
+          thumbWrap.appendChild(im);
+
+          const label = document.createElement('div');
+          label.className = 'text-[10px] ui-text-secondary truncate text-center mt-1 px-0.5';
+          label.textContent = item.name;
+
+          const del = document.createElement('button');
+          del.type = 'button';
+          del.title = '删除模板';
+          del.className = 'absolute top-1 right-1 w-4 h-4 rounded-full bg-zinc-900/75 text-white text-[10px] flex items-center justify-center leading-none hover:bg-red-600';
+          del.textContent = '×';
+          del.onclick = async (ev) => {
+            ev.stopPropagation();
+            await framesDelete(item.id);
+            st.saved = st.saved.filter(x => x.id !== item.id);
+            if (st.activeId === item.id) {
+              st.activeId = null;
+              st.activeImg = null;
+              st.activeDataUrl = '';
+              $('customFrameActiveRow').classList.add('hidden');
+              $('customFrameLayerRow').classList.add('hidden');
+              if ($('frameType').value === 'customPng') {
+                $('frameType').value = 'none';
+                syncFramePickButtons();
+              }
+            }
+            renderSavedCustomFrames();
+            renderPreview();
+            showToast('已删除保存的模板');
+          };
+
+          card.onclick = () => {
+            if (item.layerMode && $('customFrameLayerMode')) {
+              $('customFrameLayerMode').value = item.layerMode;
+            }
+            applyCustomFrameDataUrl(item.dataUrl, item.name, item.id, true);
+            showToast(`已切换模板：${item.name}`);
+          };
+
+          card.appendChild(thumbWrap);
+          card.appendChild(label);
+          card.appendChild(del);
+          list.appendChild(card);
+        });
+      }
+
+      if ($('btnUploadCustomFrame') && $('customFrameInput')) {
+        $('btnUploadCustomFrame').onclick = () => $('customFrameInput').click();
+        $('customFrameInput').onchange = (e) => {
+          const f = e.target.files && e.target.files[0];
+          if (!f) return;
+          const r = new FileReader();
+          r.onload = (ev) => {
+            const baseName = f.name.replace(/\.(png|webp|jpe?g)$/i, '').slice(0, 24) || '自定义模板';
+            applyCustomFrameDataUrl(ev.target.result, baseName, null, true);
+            showToast('已载入自定义 PNG 模板');
+          };
+          r.readAsDataURL(f);
+          e.target.value = '';
+        };
+      }
+
+      if ($('btnSaveCustomFrame')) {
+        $('btnSaveCustomFrame').onclick = async () => {
+          const st = window.__customFrameState;
+          if (!st.activeDataUrl) { showToast('请先上传模板图片'); return; }
+          const name = ($('customFrameName').value || '').trim() || '自定义模板';
+          const layerMode = ($('customFrameLayerMode') && $('customFrameLayerMode').value) || 'overlay';
+          const id = st.activeId || ('tpl_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6));
+          const record = { id, name, dataUrl: st.activeDataUrl, layerMode, createdAt: Date.now() };
+          await framesPut(record);
+          const existIdx = st.saved.findIndex(x => x.id === id);
+          if (existIdx >= 0) st.saved[existIdx] = record;
+          else st.saved.unshift(record);
+          st.activeId = id;
+          st.activeName = name;
+          renderSavedCustomFrames();
+          showToast(`已保存模板：${name}`);
+        };
+      }
+
+      if ($('btnClearCustomFrame')) {
+        $('btnClearCustomFrame').onclick = () => {
+          const st = window.__customFrameState;
+          st.activeId = null;
+          st.activeName = '';
+          st.activeDataUrl = '';
+          st.activeImg = null;
+          $('customFrameActiveRow').classList.add('hidden');
+          $('customFrameLayerRow').classList.add('hidden');
+          if ($('frameType').value === 'customPng') {
+            $('frameType').value = 'none';
+            syncFramePickButtons();
+          }
+          renderSavedCustomFrames();
+          renderPreview();
+        };
+      }
+
+      if ($('customFrameLayerMode')) {
+        $('customFrameLayerMode').addEventListener('change', renderPreview);
+      }
+
+      framesLoadAll().then(items => {
+        window.__customFrameState.saved = items;
+        renderSavedCustomFrames();
       });
     })();
   </script>
