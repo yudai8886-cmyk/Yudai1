@@ -1974,7 +1974,7 @@
             <div class="grid grid-cols-2 gap-2">
               <div>
                 <div class="flex justify-between text-[10px] mb-0.5"><span class="ui-text-secondary">旋转角度</span><span id="freeRotVal" class="ui-text-primary font-medium">0°</span></div>
-                <input id="freeRot" type="range" min="-45" max="45" value="0" class="w-full" />
+                <input id="freeRot" type="range" min="-180" max="180" value="0" class="w-full" />
               </div>
               <div>
                 <div class="flex justify-between text-[10px] mb-0.5"><span class="ui-text-secondary">圆角</span><span id="freeRadVal" class="ui-text-primary font-medium">0px</span></div>
@@ -2116,8 +2116,16 @@
               </div>
             </div>
 
+            <div>
+              <div class="flex justify-between text-[11px] mb-1">
+                <span class="ui-text-secondary">旋转角度 (Rotate)</span>
+                <span id="frameRotateVal" class="ui-text-primary font-medium">0°</span>
+              </div>
+              <input id="frameRotate" type="range" min="-180" max="180" value="0" class="w-full" />
+            </div>
+
             <div class="flex items-center justify-between pt-0.5 gap-2">
-              <span class="text-[10px] ui-text-muted">关闭擦除笔时可直接拖拽预览图</span>
+              <span class="text-[10px] ui-text-muted">自由拼贴点队列选图 · 单/多图均支持旋转</span>
               <button type="button" id="btnFrameResetFit" class="ui-btn px-2.5 py-1 rounded-md text-[11px] font-medium shrink-0">一键居中适配</button>
             </div>
           </div>
@@ -2794,6 +2802,7 @@
       const zoom = ($('frameZoom') ? Number($('frameZoom').value) : 100) / 100;
       const oxPct = ($('frameOffsetX') ? Number($('frameOffsetX').value) : 0) / 100;
       const oyPct = ($('frameOffsetY') ? Number($('frameOffsetY').value) : 0) / 100;
+      const rotDeg = $('frameRotate') ? Number($('frameRotate').value) : 0;
       const sw = src.width, sh = src.height;
 
       ctx.save();
@@ -2822,7 +2831,15 @@
       const px = dx + (dw - drawW) / 2 + oxPct * maxPanX;
       const py = dy + (dh - drawH) / 2 + oyPct * maxPanY;
 
-      ctx.drawImage(src, px, py, drawW, drawH);
+      if (rotDeg) {
+        const cx = px + drawW / 2;
+        const cy = py + drawH / 2;
+        ctx.translate(cx, cy);
+        ctx.rotate((rotDeg * Math.PI) / 180);
+        ctx.drawImage(src, -drawW / 2, -drawH / 2, drawW, drawH);
+      } else {
+        ctx.drawImage(src, px, py, drawW, drawH);
+      }
       ctx.restore();
     }
 
@@ -3768,6 +3785,7 @@
           const zoom = ($('frameZoom') ? Number($('frameZoom').value) : 100) / 100;
           const oxPct = ($('frameOffsetX') ? Number($('frameOffsetX').value) : 0) / 100;
           const oyPct = ($('frameOffsetY') ? Number($('frameOffsetY').value) : 0) / 100;
+          const rotDeg = $('frameRotate') ? Number($('frameRotate').value) : 0;
           const baseScale = autoCover ? Math.max(tw / w, th / h) : Math.min(tw / w, th / h);
           const drawW = w * baseScale * zoom;
           const drawH = h * baseScale * zoom;
@@ -3775,7 +3793,15 @@
           const maxPanY = Math.max(th * 0.45, Math.abs(drawH - th) * 0.6);
           const px = (tw - drawW) / 2 + oxPct * maxPanX;
           const py = (th - drawH) / 2 + oyPct * maxPanY;
-          ctx.drawImage(srcCanvas, px, py, drawW, drawH);
+          ctx.save();
+          if (rotDeg) {
+            ctx.translate(px + drawW / 2, py + drawH / 2);
+            ctx.rotate((rotDeg * Math.PI) / 180);
+            ctx.drawImage(srcCanvas, -drawW / 2, -drawH / 2, drawW, drawH);
+          } else {
+            ctx.drawImage(srcCanvas, px, py, drawW, drawH);
+          }
+          ctx.restore();
         };
         if (layerMode === 'underlay') {
           ctx.drawImage(tplImg, 0, 0, tw, th);
@@ -4028,8 +4054,12 @@
       }
       state.images.forEach((item, idx) => {
         const card = document.createElement('div');
-        const active = state.workMode === 'single' && idx === state.currentIndex;
-        const unselected = state.workMode === 'stitch' && !item.selected;
+        const isFreeMode = state.workMode === 'stitch' && state.stitch.layout === 'free';
+        const fsActiveLayer = isFreeMode && window.__freeStitchState ? window.__freeStitchState.layers.find(l => l.id === window.__freeStitchState.activeLayerId) : null;
+        const active = isFreeMode
+          ? (fsActiveLayer && fsActiveLayer.imageId === item.id)
+          : (state.workMode === 'single' && idx === state.currentIndex);
+        const unselected = state.workMode === 'stitch' && !isFreeMode && !item.selected;
         card.className = `thumb-card relative shrink-0 w-16 h-16 rounded-lg overflow-hidden cursor-pointer ${active ? 'thumb-card-active' : ''} ${unselected ? 'thumb-card-unselected' : ''}`;
         const im = document.createElement('img');
         im.src = item.img.src;
@@ -4037,11 +4067,29 @@
         card.appendChild(im);
 
         if (state.workMode === 'stitch') {
-          const badge = document.createElement('div');
+          const badge = document.createElement('button');
+          badge.type = 'button';
+          badge.title = '勾选/取消参与拼图';
           badge.className = 'absolute top-1 left-1 w-4 h-4 rounded-full text-[10px] font-semibold flex items-center justify-center';
           badge.style.background = item.selected ? 'var(--accent)' : 'rgba(0,0,0,0.45)';
           badge.style.color = item.selected ? 'var(--accent-text-on)' : '#fff';
           badge.textContent = item.selected ? '✓' : '';
+          badge.onclick = (e) => {
+            if (!isFreeMode) return;
+            e.stopPropagation();
+            item.selected = !item.selected;
+            if (window.__freeStitchState) {
+              if (!item.selected) {
+                window.__freeStitchState.layers = window.__freeStitchState.layers.filter(l => l.imageId !== item.id);
+              } else if (!window.__freeStitchState.layers.some(l => l.imageId === item.id)) {
+                window.__freeStitchState.selectOrAddByImageId(item.id);
+              }
+              if (typeof window.__renderFreeLayerUI === 'function') window.__renderFreeLayerUI();
+            }
+            renderThumbnails();
+            renderStitchOrderList();
+            renderPreview();
+          };
           card.appendChild(badge);
         }
 
@@ -4060,7 +4108,11 @@
         card.appendChild(del);
 
         card.onclick = () => {
-          if (state.workMode === 'stitch') {
+          if (isFreeMode && window.__freeStitchState) {
+            item.selected = true;
+            state.currentIndex = idx;
+            window.__freeStitchState.selectOrAddByImageId(item.id);
+          } else if (state.workMode === 'stitch') {
             item.selected = !item.selected;
           } else {
             state.currentIndex = idx;
@@ -4530,6 +4582,26 @@
     bindVal('frameZoom', 'frameZoomVal', '%');
     bindVal('frameOffsetX', 'frameOffsetXVal', '%');
     bindVal('frameOffsetY', 'frameOffsetYVal', '%');
+    if ($('frameRotate')) bindVal('frameRotate', 'frameRotateVal', '°');
+
+    const syncBottomSlidersToFreeLayer = (key, val) => {
+      if (state.workMode !== 'stitch' || state.stitch.layout !== 'free') return;
+      const fs = window.__freeStitchState;
+      if (!fs) return;
+      fs.ensureLayers();
+      const act = fs.layers.find(l => l.id === fs.activeLayerId);
+      if (!act) return;
+      if (key === 'zoom') act.scale = Math.max(15, Math.min(260, Number(val)));
+      if (key === 'ox') act.x = Math.max(-20, Math.min(120, 50 + Number(val)));
+      if (key === 'oy') act.y = Math.max(-20, Math.min(120, 50 + Number(val)));
+      if (key === 'rot') act.rot = Math.max(-180, Math.min(180, Number(val)));
+      if (typeof window.__renderFreeLayerUI === 'function') window.__renderFreeLayerUI();
+      renderPreview();
+    };
+    $('frameZoom').addEventListener('input', (e) => syncBottomSlidersToFreeLayer('zoom', e.target.value));
+    $('frameOffsetX').addEventListener('input', (e) => syncBottomSlidersToFreeLayer('ox', e.target.value));
+    $('frameOffsetY').addEventListener('input', (e) => syncBottomSlidersToFreeLayer('oy', e.target.value));
+    if ($('frameRotate')) $('frameRotate').addEventListener('input', (e) => syncBottomSlidersToFreeLayer('rot', e.target.value));
     $('frameAutoCover').addEventListener('change', renderPreview);
     if ($('btnSwitchPng')) {
       $('btnSwitchPng').addEventListener('click', () => {
@@ -4543,6 +4615,12 @@
       $('frameZoom').value = 100; $('frameZoomVal').textContent = '100%';
       $('frameOffsetX').value = 0; $('frameOffsetXVal').textContent = '0%';
       $('frameOffsetY').value = 0; $('frameOffsetYVal').textContent = '0%';
+      if ($('frameRotate')) { $('frameRotate').value = 0; $('frameRotateVal').textContent = '0°'; }
+      if (state.workMode === 'stitch' && state.stitch.layout === 'free' && window.__freeStitchState) {
+        const act = window.__freeStitchState.layers.find(l => l.id === window.__freeStitchState.activeLayerId);
+        if (act) { act.x = 50; act.y = 50; act.scale = 70; act.rot = 0; }
+        if (typeof window.__renderFreeLayerUI === 'function') window.__renderFreeLayerUI();
+      }
       renderPreview();
       showToast('已恢复默认自动放大居中');
     };
@@ -7353,6 +7431,26 @@
           renderFreeLayerUI();
           renderPreview();
         },
+        selectOrAddByImageId(imageId) {
+          this.ensureLayers();
+          let layer = this.layers.find(l => l.imageId === imageId);
+          if (!layer) {
+            layer = {
+              id: 'fl_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+              imageId,
+              x: 50,
+              y: 50,
+              scale: 66,
+              rot: 0,
+              radius: 0
+            };
+            this.layers.push(layer);
+          }
+          this.activeLayerId = layer.id;
+          renderFreeLayerUI();
+          syncBottomSlidersFromFree(layer);
+          renderPreview();
+        },
         duplicateActive() {
           this.ensureLayers();
           const cur = this.layers.find(l => l.id === this.activeLayerId) || this.layers[this.layers.length - 1];
@@ -7415,6 +7513,8 @@
           row.onclick = () => {
             fs.activeLayerId = layer.id;
             renderFreeLayerUI();
+            if (typeof syncBottomSlidersFromFree === 'function') syncBottomSlidersFromFree(layer);
+            renderThumbnails();
           };
           listEl.appendChild(row);
         });
@@ -7430,6 +7530,7 @@
 
       // Expose hook for stitch layout switches (never reassign const setStitchLayout!)
       window.__syncFreePanelVisibility = syncFreePanelVisibility;
+      window.__renderFreeLayerUI = renderFreeLayerUI;
       document.querySelectorAll('.stitch-layout-btn, .stitch-quick-btn').forEach(b => {
         b.addEventListener('click', () => setTimeout(syncFreePanelVisibility, 0));
       });
@@ -7493,12 +7594,33 @@
       bindFreeSlider('freeRad', 'radius', v => `${v}px`);
 
       // Direct 1-finger drag + 2-finger pinch-zoom & rotate on BOTH main & mobile PiP preview canvases!
+      const syncBottomSlidersFromFree = (act) => {
+        if (!act) return;
+        if ($('frameZoom')) {
+          const z = Math.max(80, Math.min(260, act.scale));
+          $('frameZoom').value = z; $('frameZoomVal').textContent = `${act.scale}%`;
+        }
+        if ($('frameOffsetX')) {
+          const ox = Math.max(-50, Math.min(50, act.x - 50));
+          $('frameOffsetX').value = ox; $('frameOffsetXVal').textContent = `${ox}%`;
+        }
+        if ($('frameOffsetY')) {
+          const oy = Math.max(-50, Math.min(50, act.y - 50));
+          $('frameOffsetY').value = oy; $('frameOffsetYVal').textContent = `${oy}%`;
+        }
+        if ($('frameRotate')) {
+          const r = Math.max(-180, Math.min(180, act.rot || 0));
+          $('frameRotate').value = r; $('frameRotateVal').textContent = `${r}°`;
+        }
+      };
+
       const syncFreeSlidersFromActive = (act) => {
         if (!act) return;
         $('freeScale').value = act.scale; $('freeScaleVal').textContent = `${act.scale}%`;
         $('freeX').value = act.x; $('freeXVal').textContent = `${act.x}%`;
         $('freeY').value = act.y; $('freeYVal').textContent = `${act.y}%`;
         $('freeRot').value = act.rot || 0; $('freeRotVal').textContent = `${act.rot || 0}°`;
+        syncBottomSlidersFromFree(act);
       };
 
       const bindFreeGestures = (canvasEl) => {
@@ -7542,7 +7664,7 @@
             const angle = Math.atan2(t2.clientY - t1.clientY, t2.clientX - t1.clientX) * (180 / Math.PI);
             const nextScale = Math.round(gesture.origScale * (dist / gesture.startDist));
             let nextRot = Math.round(gesture.origRot + (angle - gesture.startAngle));
-            nextRot = Math.max(-45, Math.min(45, nextRot));
+            nextRot = Math.max(-180, Math.min(180, nextRot));
             act.scale = Math.max(15, Math.min(260, nextScale));
             act.rot = nextRot;
             syncFreeSlidersFromActive(act);
