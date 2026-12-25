@@ -212,11 +212,14 @@
     input[type="range"] {
       -webkit-appearance: none;
       appearance: none;
-      height: 4px;
+      height: 6px;
       border-radius: 999px;
       background: var(--track-bg);
       outline: none;
       cursor: pointer;
+      touch-action: pan-x;
+      padding: 10px 0;
+      background-clip: content-box;
     }
     input[type="range"]::-webkit-slider-thumb {
       -webkit-appearance: none;
@@ -1943,6 +1946,7 @@
           <div class="flex flex-wrap items-center gap-1.5">
             <button type="button" id="btnFreeSyncSelected" class="ui-btn px-2 py-1 rounded-md text-[11px] font-medium">同步已选图</button>
             <button type="button" id="btnFreeDupLayer" class="ui-btn-primary px-2.5 py-1 rounded-md text-[11px] font-medium">复制当前图层</button>
+            <button type="button" id="btnFreeAddTplLayer" class="ui-btn px-2 py-1 rounded-md text-[11px] font-medium">模板加入图层</button>
             <button type="button" id="btnFreeLayerUp" class="ui-btn px-2 py-1 rounded-md text-[11px]">上移</button>
             <button type="button" id="btnFreeLayerDown" class="ui-btn px-2 py-1 rounded-md text-[11px]">下移</button>
             <button type="button" id="btnFreeDelLayer" class="ui-btn px-2 py-1 rounded-md text-[11px] text-red-500">删除</button>
@@ -2124,8 +2128,11 @@
               <input id="frameRotate" type="range" min="-180" max="180" value="0" class="w-full" />
             </div>
 
-            <div class="flex items-center justify-between pt-0.5 gap-2">
-              <span class="text-[10px] ui-text-muted">自由拼贴点队列选图 · 单/多图均支持旋转</span>
+            <div class="flex flex-wrap items-center justify-between pt-0.5 gap-1.5">
+              <div class="flex items-center gap-1">
+                <button type="button" id="btnBottomLayerUp" class="ui-btn px-2 py-1 rounded-md text-[11px] font-medium" title="自由拼贴：当前图上移一层">上移一层</button>
+                <button type="button" id="btnBottomLayerDown" class="ui-btn px-2 py-1 rounded-md text-[11px] font-medium" title="自由拼贴：当前图下移一层">下移一层</button>
+              </div>
               <button type="button" id="btnFrameResetFit" class="ui-btn px-2.5 py-1 rounded-md text-[11px] font-medium shrink-0">一键居中适配</button>
             </div>
           </div>
@@ -3907,20 +3914,38 @@
 
         const layers = (fs && fs.layers) || [];
         layers.forEach(layer => {
-          const item = state.images.find(im => im.id === layer.imageId);
-          if (!item) return;
-          const srcImg = protectMode === 'perImage' && applyOverlay
-            ? renderProtectedSingle(item, true)
-            : renderProtectedSingle(item, false);
-          const baseScale = Math.min(cw / srcImg.width, ch / srcImg.height);
-          const dw = srcImg.width * baseScale * (layer.scale / 100);
-          const dh = srcImg.height * baseScale * (layer.scale / 100);
+          let srcImg = null;
+          let isTpl = layer.kind === 'template';
+          if (isTpl) {
+            if (layer.imgEl && layer.imgEl.naturalWidth) srcImg = layer.imgEl;
+          } else {
+            const item = state.images.find(im => im.id === layer.imageId);
+            if (!item) return;
+            srcImg = protectMode === 'perImage' && applyOverlay
+              ? renderProtectedSingle(item, true)
+              : renderProtectedSingle(item, false);
+          }
+          if (!srcImg) return;
+          const sw = srcImg.naturalWidth || srcImg.width;
+          const sh = srcImg.naturalHeight || srcImg.height;
+          if (!sw || !sh) return;
+          const baseScale = Math.min(cw / sw, ch / sh);
+          const dw = sw * baseScale * (layer.scale / 100);
+          const dh = sh * baseScale * (layer.scale / 100);
           const cx = (layer.x / 100) * cw;
           const cy = (layer.y / 100) * ch;
           ctx.save();
           ctx.translate(cx, cy);
           if (layer.rot) ctx.rotate((layer.rot * Math.PI) / 180);
-          drawRoundedImage(ctx, srcImg, -dw / 2, -dh / 2, dw, dh, layer.radius || 0, 'contain');
+          if (isTpl) {
+            if (layer.radius > 0) {
+              drawRoundedImage(ctx, srcImg, -dw / 2, -dh / 2, dw, dh, layer.radius, 'contain');
+            } else {
+              ctx.drawImage(srcImg, -dw / 2, -dh / 2, dw, dh);
+            }
+          } else {
+            drawRoundedImage(ctx, srcImg, -dw / 2, -dh / 2, dw, dh, layer.radius || 0, 'contain');
+          }
           ctx.restore();
         });
 
@@ -7377,7 +7402,12 @@
       }
 
       if ($('customFrameLayerMode')) {
-        $('customFrameLayerMode').addEventListener('change', renderPreview);
+        $('customFrameLayerMode').addEventListener('change', () => {
+          if ($('freeTemplateLayer')) {
+            $('freeTemplateLayer').value = $('customFrameLayerMode').value;
+          }
+          renderPreview();
+        });
       }
 
       framesLoadAll().then(items => {
@@ -7391,7 +7421,7 @@
         activeLayerId: null,
         ensureLayers() {
           const validIds = new Set(state.images.map(i => i.id));
-          this.layers = this.layers.filter(l => validIds.has(l.imageId));
+          this.layers = this.layers.filter(l => l.kind === 'template' ? Boolean(l.imgEl) : validIds.has(l.imageId));
           if (!this.layers.length && state.images.length) {
             const picked = state.images.filter(i => i.selected);
             const list = picked.length ? picked : [state.images[state.currentIndex >= 0 ? state.currentIndex : 0]];
@@ -7451,6 +7481,37 @@
           syncBottomSlidersFromFree(layer);
           renderPreview();
         },
+        addTemplateLayer(dataUrl, name) {
+          if (!dataUrl) {
+            showToast('请先在「边框 → 自定义 PNG 预览模板」里上传或选择一个模板');
+            return;
+          }
+          const im = new Image();
+          im.onload = () => {
+            const layer = {
+              id: 'tpl_fl_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+              kind: 'template',
+              name: name || 'PNG 模板',
+              dataUrl,
+              imgEl: im,
+              x: 50,
+              y: 50,
+              scale: 100,
+              rot: 0,
+              radius: 0
+            };
+            this.layers.push(layer);
+            this.activeLayerId = layer.id;
+            // Turn off legacy fixed overlay so the template isn't drawn twice
+            if ($('freeTemplateLayer')) $('freeTemplateLayer').value = 'none';
+            renderFreeLayerUI();
+            if (typeof syncBottomSlidersFromFree === 'function') syncBottomSlidersFromFree(layer);
+            renderThumbnails();
+            renderPreview();
+            showToast('已将模板加入图层栈，可自由缩放、移动、旋转与排序');
+          };
+          im.src = dataUrl;
+        },
         duplicateActive() {
           this.ensureLayers();
           const cur = this.layers.find(l => l.id === this.activeLayerId) || this.layers[this.layers.length - 1];
@@ -7492,18 +7553,21 @@
         listEl.innerHTML = '';
         // Display top-most layer first in UI
         [...fs.layers].reverse().forEach((layer, revIdx) => {
-          const item = state.images.find(im => im.id === layer.imageId);
-          if (!item) return;
+          const isTpl = layer.kind === 'template';
+          const item = isTpl ? null : state.images.find(im => im.id === layer.imageId);
+          if (!isTpl && !item) return;
           const isAct = layer.id === fs.activeLayerId;
           const row = document.createElement('button');
           row.type = 'button';
           row.className = `w-full flex items-center gap-2 p-1.5 rounded-lg text-left transition border ${isAct ? 'border-zinc-900 dark:border-zinc-100 bg-zinc-100 dark:bg-zinc-800' : 'border-transparent hover:bg-zinc-100/70 dark:hover:bg-zinc-800/50'}`;
           const th = document.createElement('img');
-          th.src = item.img.src;
+          th.src = isTpl ? layer.dataUrl : item.img.src;
           th.className = 'w-7 h-7 rounded object-cover shrink-0 border ui-border';
+          if (isTpl) th.style.cssText = 'background-image:linear-gradient(45deg,#e4e4e7 25%,transparent 25%),linear-gradient(-45deg,#e4e4e7 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#e4e4e7 75%),linear-gradient(-45deg,transparent 75%,#e4e4e7 75%);background-size:6px 6px;background-position:0 0,0 3px,3px -3px,-3px 0;';
           const info = document.createElement('div');
           info.className = 'flex-1 min-w-0';
-          info.innerHTML = `<div class="truncate font-medium ui-text-primary text-[11px]">${item.name}</div><div class="text-[9px] ui-text-muted">缩放 ${layer.scale}% · (${layer.x}%, ${layer.y}%)</div>`;
+          const displayName = isTpl ? `[模板] ${layer.name || 'PNG 模板'}` : item.name;
+          info.innerHTML = `<div class="truncate font-medium ui-text-primary text-[11px]">${displayName}</div><div class="text-[9px] ui-text-muted">缩放 ${layer.scale}% · 旋转 ${layer.rot || 0}° · (${layer.x}%, ${layer.y}%)</div>`;
           const badge = document.createElement('span');
           badge.className = 'text-[9px] px-1.5 py-0.5 rounded ui-badge-neutral shrink-0';
           badge.textContent = `#${fs.layers.length - revIdx}`;
@@ -7537,6 +7601,18 @@
 
       if ($('btnFreeSyncSelected')) $('btnFreeSyncSelected').onclick = () => fs.syncSelected();
       if ($('btnFreeDupLayer')) $('btnFreeDupLayer').onclick = () => fs.duplicateActive();
+      if ($('btnFreeAddTplLayer')) {
+        $('btnFreeAddTplLayer').onclick = () => {
+          const cst = window.__customFrameState;
+          if (!cst || !cst.activeDataUrl) {
+            const tabBtn = document.querySelector('[data-tab="tab-frame"]');
+            if (tabBtn) tabBtn.click();
+            showToast('请先上传或点选一个自定义 PNG 模板');
+            return;
+          }
+          fs.addTemplateLayer(cst.activeDataUrl, cst.activeName);
+        };
+      }
       if ($('btnFreeDelLayer')) {
         $('btnFreeDelLayer').onclick = () => {
           if (!fs.activeLayerId) return;
@@ -7546,24 +7622,30 @@
           renderPreview();
         };
       }
-      if ($('btnFreeLayerUp')) {
-        $('btnFreeLayerUp').onclick = () => {
-          const idx = fs.layers.findIndex(l => l.id === fs.activeLayerId);
-          if (idx >= 0 && idx < fs.layers.length - 1) {
-            const tmp = fs.layers[idx]; fs.layers[idx] = fs.layers[idx + 1]; fs.layers[idx + 1] = tmp;
-            renderFreeLayerUI(); renderPreview();
-          }
-        };
-      }
-      if ($('btnFreeLayerDown')) {
-        $('btnFreeLayerDown').onclick = () => {
-          const idx = fs.layers.findIndex(l => l.id === fs.activeLayerId);
-          if (idx > 0) {
-            const tmp = fs.layers[idx]; fs.layers[idx] = fs.layers[idx - 1]; fs.layers[idx - 1] = tmp;
-            renderFreeLayerUI(); renderPreview();
-          }
-        };
-      }
+      const moveActiveFreeLayer = (dir) => {
+        if (state.workMode !== 'stitch' || state.stitch.layout !== 'free') {
+          showToast('先切换到「拼图 → 自由拼贴」再调层级哦');
+          return;
+        }
+        fs.ensureLayers();
+        const idx = fs.layers.findIndex(l => l.id === fs.activeLayerId);
+        const next = idx + dir;
+        if (idx >= 0 && next >= 0 && next < fs.layers.length) {
+          const tmp = fs.layers[idx];
+          fs.layers[idx] = fs.layers[next];
+          fs.layers[next] = tmp;
+          renderFreeLayerUI();
+          renderThumbnails();
+          renderPreview();
+          showToast(dir > 0 ? '已上移一层' : '已下移一层');
+        } else {
+          showToast(dir > 0 ? '已经在最上层啦' : '已经在最底层啦');
+        }
+      };
+      if ($('btnFreeLayerUp')) $('btnFreeLayerUp').onclick = () => moveActiveFreeLayer(1);
+      if ($('btnFreeLayerDown')) $('btnFreeLayerDown').onclick = () => moveActiveFreeLayer(-1);
+      if ($('btnBottomLayerUp')) $('btnBottomLayerUp').onclick = () => moveActiveFreeLayer(1);
+      if ($('btnBottomLayerDown')) $('btnBottomLayerDown').onclick = () => moveActiveFreeLayer(-1);
       if ($('btnFreeJumpTemplate')) {
         $('btnFreeJumpTemplate').onclick = () => {
           const tabBtn = document.querySelector('[data-tab="tab-frame"]');
