@@ -1313,6 +1313,7 @@
             <button type="button" data-stitch-layout="vertical" class="stitch-quick-btn layout-card-active ui-btn px-2.5 py-1 rounded-md text-[11px] font-medium">竖向拼图</button>
             <button type="button" data-stitch-layout="horizontal" class="stitch-quick-btn ui-btn px-2.5 py-1 rounded-md text-[11px] font-medium">横向拼图</button>
             <button type="button" data-stitch-layout="smart" class="stitch-quick-btn ui-btn px-2.5 py-1 rounded-md text-[11px] font-medium">智能拼图</button>
+            <button type="button" data-stitch-layout="free" class="stitch-quick-btn ui-btn px-2.5 py-1 rounded-md text-[11px] font-medium">自由拼贴</button>
           </div>
           <span id="stitchSelectedBadge" class="text-[11px] font-medium ui-badge-ok px-2 py-0.5 rounded-full">已选 0 / 0 张</span>
         </div>
@@ -1815,7 +1816,7 @@
 
         <div class="flex flex-col gap-1.5">
           <span class="text-xs font-medium ui-text-secondary">排版方式</span>
-          <div class="grid grid-cols-3 gap-2">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
             <button type="button" data-stitch-layout="vertical" class="stitch-layout-btn layout-card-active ui-btn p-2.5 rounded-lg flex flex-col items-center gap-1 text-center">
               <svg class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="6" y="3" width="12" height="7" rx="1.5"/><rect x="6" y="14" width="12" height="7" rx="1.5"/></svg>
               <span class="text-xs font-medium">竖向拼图</span>
@@ -1830,6 +1831,11 @@
               <svg class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="8" height="10" rx="1.5"/><rect x="13" y="3" width="8" height="6" rx="1.5"/><rect x="13" y="11" width="8" height="10" rx="1.5"/><rect x="3" y="15" width="8" height="6" rx="1.5"/></svg>
               <span class="text-xs font-medium">智能拼图</span>
               <span class="text-[10px] ui-text-muted">自动网格</span>
+            </button>
+            <button type="button" data-stitch-layout="free" class="stitch-layout-btn ui-btn p-2.5 rounded-lg flex flex-col items-center gap-1 text-center">
+              <svg class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="10" height="12" rx="1.5"/><rect x="11" y="9" width="10" height="11" rx="1.5"/></svg>
+              <span class="text-xs font-medium">自由拼贴</span>
+              <span class="text-[10px] ui-text-muted">多图叠加</span>
             </button>
           </div>
         </div>
@@ -1898,6 +1904,86 @@
             <div class="ui-text-muted text-center py-4 text-[11px]">请先导入图片</div>
           </div>
         </div>
+        <!-- Freeform Multi-Layer Canvas Controls -->
+        <div id="freeStitchPanel" class="hidden ui-well p-3 flex flex-col gap-3">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-semibold ui-text-primary">自由拼贴画布</span>
+            <span class="text-[10px] ui-text-muted">可直接在预览区拖动选中图层</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label for="freeCanvasPreset" class="block text-[10px] font-medium ui-text-secondary mb-1">画布比例</label>
+              <select id="freeCanvasPreset" class="ui-select w-full px-2 py-1.5 text-[11px]">
+                <option value="autoTemplate">跟随 PNG 模板</option>
+                <option value="1:1">1:1 正方形 (1200×1200)</option>
+                <option value="3:4">3:4 竖版 (1200×1600)</option>
+                <option value="4:3">4:3 横版 (1600×1200)</option>
+                <option value="9:16">9:16 竖屏 (1080×1920)</option>
+              </select>
+            </div>
+            <div>
+              <label for="freeTemplateLayer" class="block text-[10px] font-medium ui-text-secondary mb-1">PNG 模板层级</label>
+              <select id="freeTemplateLayer" class="ui-select w-full px-2 py-1.5 text-[11px]">
+                <option value="overlay">最上层（镂空框）</option>
+                <option value="underlay">最底层（衬纸）</option>
+                <option value="none">不使用模板</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between gap-2">
+            <label class="inline-flex items-center gap-1.5 text-[11px] ui-text-secondary cursor-pointer">
+              <input id="freeTransparentBg" type="checkbox" checked class="accent-zinc-900 dark:accent-zinc-100" />
+              <span>透明底色（PNG/WebP 导出保留）</span>
+            </label>
+            <button type="button" id="btnFreeJumpTemplate" class="ui-btn px-2 py-1 rounded-md text-[10px] font-medium shrink-0">选/传模板</button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" id="btnFreeSyncSelected" class="ui-btn px-2 py-1 rounded-md text-[11px] font-medium">同步已选图</button>
+            <button type="button" id="btnFreeDupLayer" class="ui-btn-primary px-2.5 py-1 rounded-md text-[11px] font-medium">复制当前图层</button>
+            <button type="button" id="btnFreeLayerUp" class="ui-btn px-2 py-1 rounded-md text-[11px]">上移</button>
+            <button type="button" id="btnFreeLayerDown" class="ui-btn px-2 py-1 rounded-md text-[11px]">下移</button>
+            <button type="button" id="btnFreeDelLayer" class="ui-btn px-2 py-1 rounded-md text-[11px] text-red-500">删除</button>
+          </div>
+
+          <div class="flex flex-col gap-1.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-medium ui-text-muted">图层列表（点选后拖动/调参）</span>
+              <span id="freeLayerCount" class="text-[10px] ui-text-muted">0 层</span>
+            </div>
+            <div id="freeLayerList" class="ui-subcard p-1.5 max-h-36 overflow-y-auto custom-scroll flex flex-col gap-1 text-[11px]"></div>
+          </div>
+
+          <div id="freeLayerSliders" class="flex flex-col gap-2 pt-1 border-t ui-border">
+            <div>
+              <div class="flex justify-between text-[10px] mb-0.5"><span class="ui-text-secondary">图层缩放</span><span id="freeScaleVal" class="ui-text-primary font-medium">70%</span></div>
+              <input id="freeScale" type="range" min="15" max="260" value="70" class="w-full" />
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <div class="flex justify-between text-[10px] mb-0.5"><span class="ui-text-secondary">水平位置 X</span><span id="freeXVal" class="ui-text-primary font-medium">50%</span></div>
+                <input id="freeX" type="range" min="-20" max="120" value="50" class="w-full" />
+              </div>
+              <div>
+                <div class="flex justify-between text-[10px] mb-0.5"><span class="ui-text-secondary">垂直位置 Y</span><span id="freeYVal" class="ui-text-primary font-medium">50%</span></div>
+                <input id="freeY" type="range" min="-20" max="120" value="50" class="w-full" />
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <div class="flex justify-between text-[10px] mb-0.5"><span class="ui-text-secondary">旋转角度</span><span id="freeRotVal" class="ui-text-primary font-medium">0°</span></div>
+                <input id="freeRot" type="range" min="-45" max="45" value="0" class="w-full" />
+              </div>
+              <div>
+                <div class="flex justify-between text-[10px] mb-0.5"><span class="ui-text-secondary">圆角</span><span id="freeRadVal" class="ui-text-primary font-medium">0px</span></div>
+                <input id="freeRad" type="range" min="0" max="120" value="0" class="w-full" />
+              </div>
+            </div>
+          </div>
+        </div>
+
       </div>
 
       <!-- TAB 4: FRAME -->
@@ -3762,6 +3848,69 @@
       let canvas = document.createElement('canvas');
       let ctx;
 
+      if (layout === 'free') {
+        const fs = window.__freeStitchState;
+        if (fs && typeof fs.ensureLayers === 'function') fs.ensureLayers();
+        const preset = ($('freeCanvasPreset') && $('freeCanvasPreset').value) || 'autoTemplate';
+        const tplLayer = ($('freeTemplateLayer') && $('freeTemplateLayer').value) || 'overlay';
+        const tplImg = (window.__customFrameState && window.__customFrameState.activeImg) || null;
+        const useTpl = tplImg && tplImg.naturalWidth && tplLayer !== 'none';
+        const tBg = $('freeTransparentBg') ? $('freeTransparentBg').checked : true;
+
+        let cw = 1200, ch = 1200;
+        if (preset === 'autoTemplate' && useTpl) {
+          const maxEdge = 2000;
+          const r = Math.min(1, maxEdge / Math.max(tplImg.naturalWidth, tplImg.naturalHeight));
+          cw = Math.round(tplImg.naturalWidth * r);
+          ch = Math.round(tplImg.naturalHeight * r);
+        } else if (preset === '3:4') { cw = 1200; ch = 1600; }
+        else if (preset === '4:3') { cw = 1600; ch = 1200; }
+        else if (preset === '9:16') { cw = 1080; ch = 1920; }
+
+        canvas.width = cw;
+        canvas.height = ch;
+        ctx = canvas.getContext('2d');
+        if (!tBg) {
+          ctx.fillStyle = bgColor || '#ffffff';
+          ctx.fillRect(0, 0, cw, ch);
+        }
+
+        if (useTpl && tplLayer === 'underlay') {
+          ctx.drawImage(tplImg, 0, 0, cw, ch);
+        }
+
+        const layers = (fs && fs.layers) || [];
+        layers.forEach(layer => {
+          const item = state.images.find(im => im.id === layer.imageId);
+          if (!item) return;
+          const srcImg = protectMode === 'perImage' && applyOverlay
+            ? renderProtectedSingle(item, true)
+            : renderProtectedSingle(item, false);
+          const baseScale = Math.min(cw / srcImg.width, ch / srcImg.height);
+          const dw = srcImg.width * baseScale * (layer.scale / 100);
+          const dh = srcImg.height * baseScale * (layer.scale / 100);
+          const cx = (layer.x / 100) * cw;
+          const cy = (layer.y / 100) * ch;
+          ctx.save();
+          ctx.translate(cx, cy);
+          if (layer.rot) ctx.rotate((layer.rot * Math.PI) / 180);
+          drawRoundedImage(ctx, srcImg, -dw / 2, -dh / 2, dw, dh, layer.radius || 0, 'contain');
+          ctx.restore();
+        });
+
+        if (useTpl && tplLayer === 'overlay') {
+          ctx.drawImage(tplImg, 0, 0, cw, ch);
+        }
+
+        if (protectMode === 'wholeCanvas' && applyOverlay) {
+          drawPatternLayer(ctx, canvas.width, canvas.height);
+          drawNoiseAndShift(ctx, canvas.width, canvas.height);
+          drawWatermarkLayer(ctx, canvas.width, canvas.height);
+          drawStamp(ctx, canvas.width, canvas.height);
+        }
+        return canvas;
+      }
+
       if (layout === 'vertical') {
         const targetW = Math.max(...sources.map(s => s.width));
         const heights = sources.map(s => fit === 'cover' ? Math.round(targetW * 0.72) : Math.round((s.height / s.width) * targetW));
@@ -3846,7 +3995,7 @@
       pc.classList.toggle('rounded-lg', !isFloatingFrame);
 
       // Lock touch scroll when panning frame or erasing
-      const shouldLockTouch = (state.eraserActive && state.workMode === 'single') || ($('frameType').value !== 'none' && hasImage());
+      const shouldLockTouch = (state.eraserActive && state.workMode === 'single') || ($('frameType').value !== 'none' && hasImage()) || (state.workMode === 'stitch' && state.stitch.layout === 'free' && hasImage());
       pc.classList.toggle('canvas-pan-lock', shouldLockTouch);
 
       // Mirror live render into mobile floating PiP preview canvas
@@ -7152,6 +7301,230 @@
         window.__customFrameState.saved = items;
         renderSavedCustomFrames();
       });
+
+      // ---- Freeform Multi-Layer Stitch Controller ----
+      const fs = window.__freeStitchState = {
+        layers: [],
+        activeLayerId: null,
+        ensureLayers() {
+          const validIds = new Set(state.images.map(i => i.id));
+          this.layers = this.layers.filter(l => validIds.has(l.imageId));
+          if (!this.layers.length && state.images.length) {
+            const picked = state.images.filter(i => i.selected);
+            const list = picked.length ? picked : [state.images[state.currentIndex >= 0 ? state.currentIndex : 0]];
+            list.forEach((im, idx) => {
+              const offset = list.length > 1 ? (idx - (list.length - 1) / 2) * 14 : 0;
+              this.layers.push({
+                id: 'fl_' + Date.now() + '_' + idx + '_' + Math.random().toString(36).slice(2, 5),
+                imageId: im.id,
+                x: Math.round(50 + offset),
+                y: 50,
+                scale: list.length > 1 ? 62 : 78,
+                rot: 0,
+                radius: 0
+              });
+            });
+            this.activeLayerId = this.layers[0]?.id || null;
+          }
+          if (this.activeLayerId && !this.layers.some(l => l.id === this.activeLayerId)) {
+            this.activeLayerId = this.layers[0]?.id || null;
+          }
+        },
+        syncSelected() {
+          const picked = state.images.filter(i => i.selected);
+          this.layers = picked.map((im, idx) => {
+            const offset = picked.length > 1 ? (idx - (picked.length - 1) / 2) * 14 : 0;
+            return {
+              id: 'fl_' + Date.now() + '_' + idx + '_' + Math.random().toString(36).slice(2, 5),
+              imageId: im.id,
+              x: Math.round(50 + offset),
+              y: 50,
+              scale: picked.length > 1 ? 62 : 78,
+              rot: 0,
+              radius: 0
+            };
+          });
+          this.activeLayerId = this.layers[0]?.id || null;
+          renderFreeLayerUI();
+          renderPreview();
+        },
+        duplicateActive() {
+          this.ensureLayers();
+          const cur = this.layers.find(l => l.id === this.activeLayerId) || this.layers[this.layers.length - 1];
+          if (!cur) return;
+          const copy = {
+            ...cur,
+            id: 'fl_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+            x: Math.min(95, cur.x + 12),
+            y: Math.min(95, cur.y + 8),
+            scale: Math.max(25, Math.round(cur.scale * 0.72))
+          };
+          this.layers.push(copy);
+          this.activeLayerId = copy.id;
+          renderFreeLayerUI();
+          renderPreview();
+          showToast('已复制一层，可直接拖动到副窗位置');
+        }
+      };
+
+      function syncFreePanelVisibility() {
+        const isFree = state.stitch.layout === 'free';
+        if ($('freeStitchPanel')) $('freeStitchPanel').classList.toggle('hidden', !isFree);
+        if (isFree) {
+          fs.ensureLayers();
+          renderFreeLayerUI();
+        }
+      }
+
+      function renderFreeLayerUI() {
+        const listEl = $('freeLayerList');
+        const cntEl = $('freeLayerCount');
+        if (!listEl) return;
+        const active = fs.layers.find(l => l.id === fs.activeLayerId);
+        cntEl.textContent = `${fs.layers.length} 层`;
+        if (!fs.layers.length) {
+          listEl.innerHTML = '<div class="ui-text-muted text-center py-2 text-[10px]">暂无图层，请先导入图片或点「同步已选图」</div>';
+          return;
+        }
+        listEl.innerHTML = '';
+        // Display top-most layer first in UI
+        [...fs.layers].reverse().forEach((layer, revIdx) => {
+          const item = state.images.find(im => im.id === layer.imageId);
+          if (!item) return;
+          const isAct = layer.id === fs.activeLayerId;
+          const row = document.createElement('button');
+          row.type = 'button';
+          row.className = `w-full flex items-center gap-2 p-1.5 rounded-lg text-left transition border ${isAct ? 'border-zinc-900 dark:border-zinc-100 bg-zinc-100 dark:bg-zinc-800' : 'border-transparent hover:bg-zinc-100/70 dark:hover:bg-zinc-800/50'}`;
+          const th = document.createElement('img');
+          th.src = item.img.src;
+          th.className = 'w-7 h-7 rounded object-cover shrink-0 border ui-border';
+          const info = document.createElement('div');
+          info.className = 'flex-1 min-w-0';
+          info.innerHTML = `<div class="truncate font-medium ui-text-primary text-[11px]">${item.name}</div><div class="text-[9px] ui-text-muted">缩放 ${layer.scale}% · (${layer.x}%, ${layer.y}%)</div>`;
+          const badge = document.createElement('span');
+          badge.className = 'text-[9px] px-1.5 py-0.5 rounded ui-badge-neutral shrink-0';
+          badge.textContent = `#${fs.layers.length - revIdx}`;
+          row.appendChild(th);
+          row.appendChild(info);
+          row.appendChild(badge);
+          row.onclick = () => {
+            fs.activeLayerId = layer.id;
+            renderFreeLayerUI();
+          };
+          listEl.appendChild(row);
+        });
+
+        if (active) {
+          $('freeScale').value = active.scale; $('freeScaleVal').textContent = `${active.scale}%`;
+          $('freeX').value = active.x; $('freeXVal').textContent = `${active.x}%`;
+          $('freeY').value = active.y; $('freeYVal').textContent = `${active.y}%`;
+          $('freeRot').value = active.rot || 0; $('freeRotVal').textContent = `${active.rot || 0}°`;
+          $('freeRad').value = active.radius || 0; $('freeRadVal').textContent = `${active.radius || 0}px`;
+        }
+      }
+
+      // Hook into stitch layout switches
+      const _origSetStitchLayout = setStitchLayout;
+      setStitchLayout = function(layout) {
+        _origSetStitchLayout(layout);
+        syncFreePanelVisibility();
+      };
+      document.querySelectorAll('.stitch-layout-btn, .stitch-quick-btn').forEach(b => {
+        b.addEventListener('click', () => setTimeout(syncFreePanelVisibility, 0));
+      });
+
+      if ($('btnFreeSyncSelected')) $('btnFreeSyncSelected').onclick = () => fs.syncSelected();
+      if ($('btnFreeDupLayer')) $('btnFreeDupLayer').onclick = () => fs.duplicateActive();
+      if ($('btnFreeDelLayer')) {
+        $('btnFreeDelLayer').onclick = () => {
+          if (!fs.activeLayerId) return;
+          fs.layers = fs.layers.filter(l => l.id !== fs.activeLayerId);
+          fs.activeLayerId = fs.layers[fs.layers.length - 1]?.id || null;
+          renderFreeLayerUI();
+          renderPreview();
+        };
+      }
+      if ($('btnFreeLayerUp')) {
+        $('btnFreeLayerUp').onclick = () => {
+          const idx = fs.layers.findIndex(l => l.id === fs.activeLayerId);
+          if (idx >= 0 && idx < fs.layers.length - 1) {
+            const tmp = fs.layers[idx]; fs.layers[idx] = fs.layers[idx + 1]; fs.layers[idx + 1] = tmp;
+            renderFreeLayerUI(); renderPreview();
+          }
+        };
+      }
+      if ($('btnFreeLayerDown')) {
+        $('btnFreeLayerDown').onclick = () => {
+          const idx = fs.layers.findIndex(l => l.id === fs.activeLayerId);
+          if (idx > 0) {
+            const tmp = fs.layers[idx]; fs.layers[idx] = fs.layers[idx - 1]; fs.layers[idx - 1] = tmp;
+            renderFreeLayerUI(); renderPreview();
+          }
+        };
+      }
+      if ($('btnFreeJumpTemplate')) {
+        $('btnFreeJumpTemplate').onclick = () => {
+          const tabBtn = document.querySelector('[data-tab="tab-frame"]');
+          if (tabBtn) tabBtn.click();
+          showToast('在这里上传或选择保存的 PNG 模板');
+        };
+      }
+
+      ['freeCanvasPreset', 'freeTemplateLayer', 'freeTransparentBg'].forEach(id => {
+        if ($(id)) $(id).addEventListener('change', renderPreview);
+      });
+
+      const bindFreeSlider = (id, key, fmt) => {
+        const el = $(id);
+        if (!el) return;
+        el.oninput = (e) => {
+          const act = fs.layers.find(l => l.id === fs.activeLayerId);
+          if (!act) return;
+          act[key] = Number(e.target.value);
+          $(id + 'Val').textContent = fmt(act[key]);
+          renderPreview();
+        };
+      };
+      bindFreeSlider('freeScale', 'scale', v => `${v}%`);
+      bindFreeSlider('freeX', 'x', v => `${v}%`);
+      bindFreeSlider('freeY', 'y', v => `${v}%`);
+      bindFreeSlider('freeRot', 'rot', v => `${v}°`);
+      bindFreeSlider('freeRad', 'radius', v => `${v}px`);
+
+      // Direct drag on preview canvas for Freeform Stitch mode
+      const freeDrag = { active: false, startX: 0, startY: 0, origX: 50, origY: 50 };
+      const pCanvas = $('previewCanvas');
+      if (pCanvas) {
+        pCanvas.addEventListener('pointerdown', (e) => {
+          if (state.workMode !== 'stitch' || state.stitch.layout !== 'free') return;
+          const act = fs.layers.find(l => l.id === fs.activeLayerId);
+          if (!act) return;
+          freeDrag.active = true;
+          freeDrag.startX = e.clientX;
+          freeDrag.startY = e.clientY;
+          freeDrag.origX = act.x;
+          freeDrag.origY = act.y;
+          pCanvas.setPointerCapture?.(e.pointerId);
+        });
+        pCanvas.addEventListener('pointermove', (e) => {
+          if (!freeDrag.active) return;
+          const act = fs.layers.find(l => l.id === fs.activeLayerId);
+          if (!act) return;
+          const rect = pCanvas.getBoundingClientRect();
+          const dxPct = ((e.clientX - freeDrag.startX) / Math.max(1, rect.width)) * 100;
+          const dyPct = ((e.clientY - freeDrag.startY) / Math.max(1, rect.height)) * 100;
+          act.x = Math.max(-20, Math.min(120, Math.round(freeDrag.origX + dxPct)));
+          act.y = Math.max(-20, Math.min(120, Math.round(freeDrag.origY + dyPct)));
+          $('freeX').value = act.x; $('freeXVal').textContent = `${act.x}%`;
+          $('freeY').value = act.y; $('freeYVal').textContent = `${act.y}%`;
+          renderPreview();
+        });
+        const stopFreeDrag = () => { freeDrag.active = false; };
+        pCanvas.addEventListener('pointerup', stopFreeDrag);
+        pCanvas.addEventListener('pointercancel', stopFreeDrag);
+      }
+
+      syncFreePanelVisibility();
     })();
   </script>
 </body>
