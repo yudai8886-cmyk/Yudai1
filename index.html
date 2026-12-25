@@ -708,7 +708,7 @@
             </div>
             <button id="btnAddArtistPreset" type="button" class="ui-btn px-2 py-0.5 rounded text-[11px] shrink-0">+ 新增预设</button>
           </div>
-          <div id="artistPresetList" class="flex flex-wrap gap-1.5"></div>
+          <div id="artistPresetList" class="flex flex-col gap-2"></div>
         </div>
 
         <!-- Base Prompt -->
@@ -5944,19 +5944,18 @@
       function renderArtistPresets() {
         const list = $('artistPresetList');
         list.innerHTML = '';
+        if (!studioState.artistPresets.length) {
+          list.innerHTML = '<div class="ui-well px-3 py-2.5 text-[11px] ui-text-muted text-center">暂无画师串，点右上角「+ 新增预设」或在「素材库」里添加</div>';
+          updateActiveComboBar();
+          if (typeof renderLibraryPage === "function") renderLibraryPage();
+          return;
+        }
         studioState.artistPresets.forEach(p => {
-          const chip = document.createElement('div');
           const active = studioState.activeArtistIds.includes(p.id);
-          chip.className = `preset-chip ${active ? 'active' : ''}`;
-          if (p.thumb) {
-            const th = document.createElement('img');
-            th.src = p.thumb;
-            th.className = 'w-4 h-4 rounded-full object-cover shrink-0';
-            chip.appendChild(th);
-          }
-          const label = document.createElement('span');
-          label.textContent = p.uc ? `${p.name} · 含负向` : p.name;
-          label.onclick = () => {
+          const row = document.createElement('div');
+          row.className = `ui-subcard px-2.5 py-2 flex items-center justify-between gap-2.5 transition cursor-pointer ${active ? 'border-zinc-900 dark:border-zinc-100 ring-1 ring-zinc-900/15 dark:ring-zinc-100/15' : ''}`;
+
+          const togglePreset = () => {
             if (active) {
               studioState.activeArtistIds = studioState.activeArtistIds.filter(id => id !== p.id);
             } else {
@@ -5965,30 +5964,65 @@
             renderArtistPresets();
             saveStudioStorage();
           };
+          row.onclick = togglePreset;
+
+          const left = document.createElement('div');
+          left.className = 'flex items-center gap-2.5 min-w-0 flex-1';
+          if (p.thumb) {
+            const th = document.createElement('img');
+            th.src = p.thumb;
+            th.className = 'w-8 h-8 rounded-lg object-cover shrink-0 border ui-border';
+            left.appendChild(th);
+          } else {
+            const ph = document.createElement('div');
+            ph.className = 'w-8 h-8 rounded-lg ui-well shrink-0 flex items-center justify-center ui-text-muted';
+            ph.innerHTML = '<svg class="w-4 h-4 opacity-70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r="1" fill="currentColor"/><circle cx="13" cy="8.5" r="1" fill="currentColor"/><circle cx="16" cy="11.5" r="1" fill="currentColor"/><path d="M14.5 16.5a2 2 0 0 1-2.5 2c-1.5-.3-2-1.8-1-2.8"/></svg>';
+            left.appendChild(ph);
+          }
+          const textWrap = document.createElement('div');
+          textWrap.className = 'min-w-0 flex-1';
+          const nameEl = document.createElement('div');
+          nameEl.className = 'text-xs font-medium ui-text-primary truncate flex items-center gap-1.5';
+          nameEl.textContent = p.name;
+          if (p.uc) {
+            const tag = document.createElement('span');
+            tag.className = 'text-[9px] px-1.5 py-0.5 rounded-full ui-badge-neutral font-normal shrink-0';
+            tag.textContent = '含负向';
+            nameEl.appendChild(tag);
+          }
+          textWrap.appendChild(nameEl);
+          left.appendChild(textWrap);
+
+          const right = document.createElement('div');
+          right.className = 'flex items-center gap-2 shrink-0';
           const editBtn = document.createElement('button');
           editBtn.type = 'button';
           editBtn.title = '编辑此画师串';
-          editBtn.innerHTML = '<svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg>';
-          editBtn.className = 'ml-0.5 opacity-60 hover:opacity-100 inline-flex items-center';
+          editBtn.innerHTML = '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg>';
+          editBtn.className = 'p-1.5 rounded-md ui-text-muted hover:ui-text-primary hover:bg-zinc-200/60 dark:hover:bg-zinc-700/60 transition';
           editBtn.onclick = (ev) => {
             ev.stopPropagation();
             openArtistModal(p);
           };
-          const del = document.createElement('button');
-          del.type = 'button';
-          del.textContent = '×';
-          del.className = 'opacity-60 hover:opacity-100';
-          del.onclick = (ev) => {
-            ev.stopPropagation();
-            studioState.artistPresets = studioState.artistPresets.filter(x => x.id !== p.id);
-            studioState.activeArtistIds = studioState.activeArtistIds.filter(id => id !== p.id);
-            renderArtistPresets();
-            saveStudioStorage();
-          };
-          chip.appendChild(label);
-          chip.appendChild(editBtn);
-          chip.appendChild(del);
-          list.appendChild(chip);
+
+          const swLabel = document.createElement('label');
+          swLabel.className = 'ui-switch shrink-0';
+          swLabel.onclick = (ev) => ev.stopPropagation();
+          const swInput = document.createElement('input');
+          swInput.type = 'checkbox';
+          swInput.checked = active;
+          swInput.onchange = togglePreset;
+          const swTrack = document.createElement('span');
+          swTrack.className = 'ui-switch-track';
+          swLabel.appendChild(swInput);
+          swLabel.appendChild(swTrack);
+
+          right.appendChild(editBtn);
+          right.appendChild(swLabel);
+
+          row.appendChild(left);
+          row.appendChild(right);
+          list.appendChild(row);
         });
         updateActiveComboBar();
         if (typeof renderLibraryPage === "function") renderLibraryPage();
@@ -7665,12 +7699,25 @@
             };
             const editBtn = document.createElement('button');
             editBtn.type = 'button';
-            editBtn.className = 'ui-btn px-2.5 py-1 rounded-md text-[11px]';
+            editBtn.className = 'ui-btn px-2 py-1 rounded-md text-[11px]';
             editBtn.textContent = '编辑';
             editBtn.onclick = () => openArtistModal(p);
 
+            const delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.className = 'ui-btn px-2 py-1 rounded-md text-[11px] text-red-500';
+            delBtn.textContent = '删除';
+            delBtn.onclick = () => {
+              studioState.artistPresets = studioState.artistPresets.filter(x => x.id !== p.id);
+              studioState.activeArtistIds = studioState.activeArtistIds.filter(id => id !== p.id);
+              renderArtistPresets();
+              saveStudioStorage();
+              showToast(`已删除画师串：${p.name}`);
+            };
+
             btns.appendChild(toggleBtn);
             btns.appendChild(editBtn);
+            btns.appendChild(delBtn);
             body.appendChild(title);
             body.appendChild(desc);
             body.appendChild(btns);
