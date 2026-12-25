@@ -2931,6 +2931,74 @@
       const blurBgOn = $('frameBlurBg') ? $('frameBlurBg').checked : false;
       const blurPx = $('frameBlurStrength') ? Number($('frameBlurStrength').value) : 42;
 
+      // iOS Safari-safe real Gaussian-like blur (works everywhere without ctx.filter)
+      const drawBlurredCover = (targetCtx, srcImg, cw, ch, blurAmt) => {
+        const b = Math.max(4, Math.min(100, Number(blurAmt) || 42));
+        const sw = srcImg.naturalWidth || srcImg.width;
+        const sh = srcImg.naturalHeight || srcImg.height;
+        if (!sw || !sh) return;
+        // Scale down dynamically according to blur slider, then run 2 fast box-blur passes + high-quality upscale
+        const tinyEdge = Math.round(Math.max(48, Math.min(260, 290 - b * 2.4)));
+        const coverRatio = Math.max(tinyEdge / sw, tinyEdge / sh);
+        const tw = Math.max(16, Math.round(sw * coverRatio));
+        const th = Math.max(16, Math.round(sh * coverRatio));
+
+        const tc = document.createElement('canvas');
+        tc.width = tw;
+        tc.height = th;
+        const tctx = tc.getContext('2d');
+        tctx.imageSmoothingEnabled = true;
+        tctx.imageSmoothingQuality = 'high';
+        tctx.drawImage(srcImg, 0, 0, tw, th);
+
+        // Separable fast box blur (2 passes approximates Gaussian)
+        const rad = Math.max(1, Math.min(10, Math.round(b / 10)));
+        const imgData = tctx.getImageData(0, 0, tw, th);
+        const data = imgData.data;
+        const tmp = new Uint8ClampedArray(data.length);
+        for (let pass = 0; pass < 2; pass++) {
+          // Horizontal pass
+          for (let y = 0; y < th; y++) {
+            const row = y * tw;
+            for (let x = 0; x < tw; x++) {
+              let r = 0, g = 0, bl = 0, a = 0, cnt = 0;
+              const x0 = Math.max(0, x - rad), x1 = Math.min(tw - 1, x + rad);
+              for (let xx = x0; xx <= x1; xx++) {
+                const i = (row + xx) * 4;
+                r += data[i]; g += data[i + 1]; bl += data[i + 2]; a += data[i + 3];
+                cnt++;
+              }
+              const o = (row + x) * 4;
+              tmp[o] = r / cnt; tmp[o + 1] = g / cnt; tmp[o + 2] = bl / cnt; tmp[o + 3] = a / cnt;
+            }
+          }
+          // Vertical pass
+          for (let x = 0; x < tw; x++) {
+            for (let y = 0; y < th; y++) {
+              let r = 0, g = 0, bl = 0, a = 0, cnt = 0;
+              const y0 = Math.max(0, y - rad), y1 = Math.min(th - 1, y + rad);
+              for (let yy = y0; yy <= y1; yy++) {
+                const i = (yy * tw + x) * 4;
+                r += tmp[i]; g += tmp[i + 1]; bl += tmp[i + 2]; a += tmp[i + 3];
+                cnt++;
+              }
+              const o = (y * tw + x) * 4;
+              data[o] = r / cnt; data[o + 1] = g / cnt; data[o + 2] = bl / cnt; data[o + 3] = a / cnt;
+            }
+          }
+        }
+        tctx.putImageData(imgData, 0, 0);
+
+        const bgScale = Math.max(cw / tw, ch / th) * 1.12;
+        const dw = tw * bgScale;
+        const dh = th * bgScale;
+        targetCtx.save();
+        targetCtx.imageSmoothingEnabled = true;
+        targetCtx.imageSmoothingQuality = 'high';
+        targetCtx.drawImage(tc, (cw - dw) / 2, (ch - dh) / 2, dw, dh);
+        targetCtx.restore();
+      };
+
       const wrapBlurBackdrop = (canvas) => {
         if (!blurBgOn || frame === 'ticketBlur') return canvas;
         const padX = Math.round(Math.max(canvas.width, canvas.height) * 0.08);
@@ -2941,18 +3009,10 @@
         bc.width = bw;
         bc.height = bh;
         const bctx = bc.getContext('2d');
-        bctx.save();
-        const bgScale = Math.max(bw / w, bh / h) * 1.18;
-        const dw = w * bgScale;
-        const dh = h * bgScale;
-        try {
-          bctx.filter = `blur(${blurPx}px) saturate(1.16) brightness(1.05)`;
-        } catch (e) {}
-        bctx.drawImage(srcCanvas, (bw - dw) / 2, (bh - dh) / 2, dw, dh);
-        bctx.restore();
+        drawBlurredCover(bctx, srcCanvas, bw, bh, blurPx);
         const veil = bctx.createLinearGradient(0, 0, 0, bh);
-        veil.addColorStop(0, 'rgba(255,255,255,0.24)');
-        veil.addColorStop(1, 'rgba(244,246,252,0.28)');
+        veil.addColorStop(0, 'rgba(255,255,255,0.22)');
+        veil.addColorStop(1, 'rgba(244,246,252,0.26)');
         bctx.fillStyle = veil;
         bctx.fillRect(0, 0, bw, bh);
         bctx.drawImage(canvas, padX, padY);
@@ -4026,16 +4086,8 @@
         out.height = ch;
         ctx = out.getContext('2d');
 
-        // Layer 1: Full-bleed Gaussian-blurred artwork background (oversized to avoid edge halo)
-        ctx.save();
-        const bgScale = Math.max(cw / w, ch / h) * 1.18;
-        const bw = w * bgScale;
-        const bh = h * bgScale;
-        try {
-          ctx.filter = `blur(${blurPx}px) saturate(1.16) brightness(1.06)`;
-        } catch (e) {}
-        ctx.drawImage(srcCanvas, (cw - bw) / 2, (ch - bh) / 2, bw, bh);
-        ctx.restore();
+        // Layer 1: Full-bleed iOS Safari-safe blurred artwork background
+        drawBlurredCover(ctx, srcCanvas, cw, ch, blurPx);
 
         // Dreamy milky haze veil
         const veil = ctx.createLinearGradient(0, 0, 0, ch);
