@@ -3982,7 +3982,8 @@
         $('currentFileName').textContent = item.name;
       }
       if (!result) return;
-      if (!state.compareOriginal) result = applyFrame(result);
+      const skipCustomDoubleWrap = state.workMode === 'stitch' && state.stitch.layout === 'free' && $('frameType').value === 'customPng';
+      if (!state.compareOriginal && !skipCustomDoubleWrap) result = applyFrame(result);
       pc.width = result.width;
       pc.height = result.height;
       pc.getContext('2d').drawImage(result, 0, 0);
@@ -4004,7 +4005,7 @@
         pipC.width = result.width;
         pipC.height = result.height;
         pipC.getContext('2d').drawImage(result, 0, 0);
-        pipC.classList.toggle('canvas-pan-lock', $('frameType').value !== 'none' && hasImage());
+        pipC.classList.toggle('canvas-pan-lock', ($('frameType').value !== 'none' && hasImage()) || (state.workMode === 'stitch' && state.stitch.layout === 'free' && hasImage()));
       }
       updateMobilePipVisibility();
       const alphaHint = $('exportAlphaHint');
@@ -4274,9 +4275,13 @@
     // Stitch Layouts
     const setStitchLayout = (layout) => {
       state.stitch.layout = layout;
+      if (layout === 'free' && state.workMode !== 'stitch') {
+        setWorkMode('stitch');
+      }
       document.querySelectorAll('.stitch-layout-btn, .stitch-quick-btn').forEach(b => {
         b.classList.toggle('layout-card-active', b.dataset.stitchLayout === layout);
       });
+      if (typeof window.__syncFreePanelVisibility === 'function') window.__syncFreePanelVisibility();
       renderPreview();
     };
     document.querySelectorAll('.stitch-layout-btn, .stitch-quick-btn').forEach(b => {
@@ -7423,12 +7428,8 @@
         }
       }
 
-      // Hook into stitch layout switches
-      const _origSetStitchLayout = setStitchLayout;
-      setStitchLayout = function(layout) {
-        _origSetStitchLayout(layout);
-        syncFreePanelVisibility();
-      };
+      // Expose hook for stitch layout switches (never reassign const setStitchLayout!)
+      window.__syncFreePanelVisibility = syncFreePanelVisibility;
       document.querySelectorAll('.stitch-layout-btn, .stitch-quick-btn').forEach(b => {
         b.addEventListener('click', () => setTimeout(syncFreePanelVisibility, 0));
       });
@@ -7491,38 +7492,112 @@
       bindFreeSlider('freeRot', 'rot', v => `${v}°`);
       bindFreeSlider('freeRad', 'radius', v => `${v}px`);
 
-      // Direct drag on preview canvas for Freeform Stitch mode
-      const freeDrag = { active: false, startX: 0, startY: 0, origX: 50, origY: 50 };
-      const pCanvas = $('previewCanvas');
-      if (pCanvas) {
-        pCanvas.addEventListener('pointerdown', (e) => {
+      // Direct 1-finger drag + 2-finger pinch-zoom & rotate on BOTH main & mobile PiP preview canvases!
+      const syncFreeSlidersFromActive = (act) => {
+        if (!act) return;
+        $('freeScale').value = act.scale; $('freeScaleVal').textContent = `${act.scale}%`;
+        $('freeX').value = act.x; $('freeXVal').textContent = `${act.x}%`;
+        $('freeY').value = act.y; $('freeYVal').textContent = `${act.y}%`;
+        $('freeRot').value = act.rot || 0; $('freeRotVal').textContent = `${act.rot || 0}°`;
+      };
+
+      const bindFreeGestures = (canvasEl) => {
+        if (!canvasEl) return;
+        const drag = { active: false, startX: 0, startY: 0, origX: 50, origY: 50 };
+        const gesture = { active: false, startDist: 1, startAngle: 0, origScale: 70, origRot: 0 };
+
+        // Touch events: 1 finger = drag, 2 fingers = pinch zoom + rotate
+        canvasEl.addEventListener('touchstart', (e) => {
           if (state.workMode !== 'stitch' || state.stitch.layout !== 'free') return;
           const act = fs.layers.find(l => l.id === fs.activeLayerId);
           if (!act) return;
-          freeDrag.active = true;
-          freeDrag.startX = e.clientX;
-          freeDrag.startY = e.clientY;
-          freeDrag.origX = act.x;
-          freeDrag.origY = act.y;
-          pCanvas.setPointerCapture?.(e.pointerId);
-        });
-        pCanvas.addEventListener('pointermove', (e) => {
-          if (!freeDrag.active) return;
+          if (e.touches.length === 2) {
+            e.preventDefault();
+            drag.active = false;
+            const [t1, t2] = e.touches;
+            gesture.active = true;
+            gesture.startDist = Math.max(10, Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY));
+            gesture.startAngle = Math.atan2(t2.clientY - t1.clientY, t2.clientX - t1.clientX) * (180 / Math.PI);
+            gesture.origScale = act.scale;
+            gesture.origRot = act.rot || 0;
+          } else if (e.touches.length === 1) {
+            e.preventDefault();
+            gesture.active = false;
+            drag.active = true;
+            drag.startX = e.touches[0].clientX;
+            drag.startY = e.touches[0].clientY;
+            drag.origX = act.x;
+            drag.origY = act.y;
+          }
+        }, { passive: false });
+
+        canvasEl.addEventListener('touchmove', (e) => {
+          if (state.workMode !== 'stitch' || state.stitch.layout !== 'free') return;
           const act = fs.layers.find(l => l.id === fs.activeLayerId);
           if (!act) return;
-          const rect = pCanvas.getBoundingClientRect();
-          const dxPct = ((e.clientX - freeDrag.startX) / Math.max(1, rect.width)) * 100;
-          const dyPct = ((e.clientY - freeDrag.startY) / Math.max(1, rect.height)) * 100;
-          act.x = Math.max(-20, Math.min(120, Math.round(freeDrag.origX + dxPct)));
-          act.y = Math.max(-20, Math.min(120, Math.round(freeDrag.origY + dyPct)));
-          $('freeX').value = act.x; $('freeXVal').textContent = `${act.x}%`;
-          $('freeY').value = act.y; $('freeYVal').textContent = `${act.y}%`;
+          if (e.touches.length === 2 && gesture.active) {
+            e.preventDefault();
+            const [t1, t2] = e.touches;
+            const dist = Math.max(10, Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY));
+            const angle = Math.atan2(t2.clientY - t1.clientY, t2.clientX - t1.clientX) * (180 / Math.PI);
+            const nextScale = Math.round(gesture.origScale * (dist / gesture.startDist));
+            let nextRot = Math.round(gesture.origRot + (angle - gesture.startAngle));
+            nextRot = Math.max(-45, Math.min(45, nextRot));
+            act.scale = Math.max(15, Math.min(260, nextScale));
+            act.rot = nextRot;
+            syncFreeSlidersFromActive(act);
+            renderPreview();
+          } else if (e.touches.length === 1 && drag.active) {
+            e.preventDefault();
+            const rect = canvasEl.getBoundingClientRect();
+            const dxPct = ((e.touches[0].clientX - drag.startX) / Math.max(1, rect.width)) * 100;
+            const dyPct = ((e.touches[0].clientY - drag.startY) / Math.max(1, rect.height)) * 100;
+            act.x = Math.max(-20, Math.min(120, Math.round(drag.origX + dxPct)));
+            act.y = Math.max(-20, Math.min(120, Math.round(drag.origY + dyPct)));
+            syncFreeSlidersFromActive(act);
+            renderPreview();
+          }
+        }, { passive: false });
+
+        const stopTouch = (e) => {
+          if (!e.touches || e.touches.length < 2) gesture.active = false;
+          if (!e.touches || e.touches.length === 0) drag.active = false;
+        };
+        canvasEl.addEventListener('touchend', stopTouch);
+        canvasEl.addEventListener('touchcancel', stopTouch);
+
+        // Mouse drag fallback for desktop
+        canvasEl.addEventListener('pointerdown', (e) => {
+          if (e.pointerType === 'touch') return;
+          if (state.workMode !== 'stitch' || state.stitch.layout !== 'free') return;
+          const act = fs.layers.find(l => l.id === fs.activeLayerId);
+          if (!act) return;
+          drag.active = true;
+          drag.startX = e.clientX;
+          drag.startY = e.clientY;
+          drag.origX = act.x;
+          drag.origY = act.y;
+          canvasEl.setPointerCapture?.(e.pointerId);
+        });
+        canvasEl.addEventListener('pointermove', (e) => {
+          if (e.pointerType === 'touch' || !drag.active) return;
+          const act = fs.layers.find(l => l.id === fs.activeLayerId);
+          if (!act) return;
+          const rect = canvasEl.getBoundingClientRect();
+          const dxPct = ((e.clientX - drag.startX) / Math.max(1, rect.width)) * 100;
+          const dyPct = ((e.clientY - drag.startY) / Math.max(1, rect.height)) * 100;
+          act.x = Math.max(-20, Math.min(120, Math.round(drag.origX + dxPct)));
+          act.y = Math.max(-20, Math.min(120, Math.round(drag.origY + dyPct)));
+          syncFreeSlidersFromActive(act);
           renderPreview();
         });
-        const stopFreeDrag = () => { freeDrag.active = false; };
-        pCanvas.addEventListener('pointerup', stopFreeDrag);
-        pCanvas.addEventListener('pointercancel', stopFreeDrag);
-      }
+        const stopMouse = (e) => { if (e.pointerType !== 'touch') drag.active = false; };
+        canvasEl.addEventListener('pointerup', stopMouse);
+        canvasEl.addEventListener('pointercancel', stopMouse);
+      };
+
+      bindFreeGestures($('previewCanvas'));
+      bindFreeGestures($('mobilePipCanvas'));
 
       syncFreePanelVisibility();
     })();
