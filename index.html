@@ -2075,6 +2075,28 @@
               </div>
               <div id="savedCustomFramesList" class="grid grid-cols-3 gap-1.5"></div>
             </div>
+
+            <!-- JSON Smart Template Pack Import -->
+            <div class="pt-2 border-t ui-border flex flex-col gap-2">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5 min-w-0">
+                  <svg class="w-3.5 h-3.5 ui-text-secondary shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M12 18v-6"/><path d="m9 15 3-3 3 3"/></svg>
+                  <span class="text-xs font-medium ui-text-primary truncate">智能模板包 (.json)</span>
+                </div>
+                <div class="flex items-center gap-1 shrink-0">
+                  <button type="button" id="btnExportSamplePack" class="ui-btn px-2 py-1 rounded-lg text-[10px]">示例</button>
+                  <button type="button" id="btnImportJsonPack" class="ui-btn-primary px-2.5 py-1 rounded-lg text-[11px] font-medium">导入 JSON</button>
+                  <input id="jsonPackInput" type="file" accept=".json,application/json" class="hidden" />
+                </div>
+              </div>
+              <div id="savedJsonPacksWrap" class="hidden flex flex-col gap-1.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-[10px] font-medium ui-text-muted">已保存模板包（自动对齐主/副框）</span>
+                  <span id="savedJsonPacksCount" class="text-[10px] ui-text-muted">0 个</span>
+                </div>
+                <div id="savedJsonPacksList" class="flex flex-col gap-1.5"></div>
+              </div>
+            </div>
           </div>
 
           <div>
@@ -3767,6 +3789,130 @@
         return wrapTilt(out);
       }
 
+      // ---- Imported JSON Smart Template Pack (auto-fits primary + secondary/sub-center slots) ----
+      if (frame.startsWith('pack:')) {
+        const packId = frame.slice(5);
+        const pack = window.__jsonPackState && window.__jsonPackState.packs.find(p => p.id === packId);
+        if (!pack) return srcCanvas;
+        const cw = Math.max(320, Math.min(3200, Math.round(Number(pack.width) || 1200)));
+        const ch = Math.max(320, Math.min(3200, Math.round(Number(pack.height) || 1500)));
+        out.width = cw;
+        out.height = ch;
+        ctx = out.getContext('2d');
+        const packTrans = (typeof pack.transparentBg === 'boolean') ? (pack.transparentBg && transparentBg) : transparentBg;
+        if (!packTrans) {
+          ctx.fillStyle = pack.background || '#ffffff';
+          ctx.fillRect(0, 0, cw, ch);
+        }
+
+        // Optional underlay PNG
+        const uImg = window.__jsonPackState.imgCache.get(pack.id + '_under');
+        if (uImg && uImg.naturalWidth) ctx.drawImage(uImg, 0, 0, cw, ch);
+
+        // Resolve source images for slots
+        const selectedImgs = state.images.filter(i => i.selected);
+        const getSlotCanvas = (slot) => {
+          const srcType = slot.source || 'primary';
+          let item = null;
+          if (srcType === 'secondary') {
+            item = selectedImgs[1] || state.images.find((_, idx) => idx !== state.currentIndex) || state.images[state.currentIndex];
+          } else if (srcType === 'index' && typeof slot.sourceIndex === 'number') {
+            item = selectedImgs[slot.sourceIndex] || state.images[slot.sourceIndex] || state.images[state.currentIndex];
+          } else {
+            return srcCanvas;
+          }
+          if (!item) return srcCanvas;
+          if (item.id === state.images[state.currentIndex]?.id) return srcCanvas;
+          return renderProtectedSingle(item, !state.compareOriginal);
+        };
+
+        const slots = Array.isArray(pack.slots) ? [...pack.slots].sort((a, b) => (a.zIndex || 0) - (b.zIndex || 0)) : [];
+        slots.forEach((slot, sIdx) => {
+          const sCanvas = getSlotCanvas(slot);
+          if (!sCanvas) return;
+          const isNorm = (Number(slot.w) <= 2 && Number(slot.h) <= 2);
+          const sx = isNorm ? Number(slot.x) * cw : Number(slot.x);
+          const sy = isNorm ? Number(slot.y) * ch : Number(slot.y);
+          const swBox = isNorm ? Number(slot.w) * cw : Number(slot.w);
+          const shBox = isNorm ? Number(slot.h) * ch : Number(slot.h);
+          const rad = Number(slot.radius) || 0;
+          const rot = Number(slot.rot) || 0;
+          const zoom = Number(slot.zoom) || 1;
+          const fitMode = slot.fit === 'contain' ? 'contain' : 'cover';
+          const fx = (typeof slot.focusX === 'number') ? slot.focusX : 0.5;
+          const fy = (typeof slot.focusY === 'number') ? slot.focusY : (slot.source === 'secondary' ? focusY : 0.5);
+
+          // Apply user fine-tune sliders to the primary slot (slot 0)
+          const extraZoom = sIdx === 0 ? (($('frameZoom') ? Number($('frameZoom').value) : 100) / 100) : 1;
+          const extraOx = sIdx === 0 ? (($('frameOffsetX') ? Number($('frameOffsetX').value) : 0) / 100) : 0;
+          const extraOy = sIdx === 0 ? (($('frameOffsetY') ? Number($('frameOffsetY').value) : 0) / 100) : 0;
+          const extraRot = sIdx === 0 ? ($('frameRotate') ? Number($('frameRotate').value) : 0) : 0;
+
+          ctx.save();
+          if (slot.shadow) {
+            ctx.shadowColor = slot.shadowColor || 'rgba(0,0,0,0.18)';
+            ctx.shadowBlur = Number(slot.shadowBlur) || 18;
+            ctx.shadowOffsetY = Number(slot.shadowOffsetY) || 8;
+          }
+          ctx.translate(sx + swBox / 2, sy + shBox / 2);
+          if (rot + extraRot) ctx.rotate(((rot + extraRot) * Math.PI) / 180);
+
+          if (slot.frameBg) {
+            frameRoundRect(ctx, -swBox / 2, -shBox / 2, swBox, shBox, rad);
+            ctx.fillStyle = slot.frameBg;
+            ctx.fill();
+          }
+
+          ctx.shadowColor = 'transparent';
+          const pad = Number(slot.innerPadding) || 0;
+          const ix = -swBox / 2 + pad;
+          const iy = -shBox / 2 + pad;
+          const iw = Math.max(10, swBox - pad * 2);
+          const ih = Math.max(10, shBox - pad * 2);
+
+          frameRoundRect(ctx, ix, iy, iw, ih, Math.max(0, rad - pad));
+          ctx.clip();
+
+          const imgW = sCanvas.width, imgH = sCanvas.height;
+          const baseScale = fitMode === 'contain' ? Math.min(iw / imgW, ih / imgH) : Math.max(iw / imgW, ih / imgH);
+          const drawW = imgW * baseScale * zoom * extraZoom;
+          const drawH = imgH * baseScale * zoom * extraZoom;
+          const ox = ix + (iw - drawW) * fx + extraOx * Math.max(iw * 0.4, Math.abs(drawW - iw) * 0.6);
+          const oy = iy + (ih - drawH) * fy + extraOy * Math.max(ih * 0.4, Math.abs(drawH - ih) * 0.6);
+          ctx.drawImage(sCanvas, ox, oy, drawW, drawH);
+          ctx.restore();
+        });
+
+        // Optional overlay PNG frame drawn cleanly over all slots
+        const oImg = window.__jsonPackState.imgCache.get(pack.id + '_over');
+        if (oImg && oImg.naturalWidth) ctx.drawImage(oImg, 0, 0, cw, ch);
+
+        // Optional dynamic text overlays
+        if (Array.isArray(pack.texts)) {
+          pack.texts.forEach(t => {
+            const raw = String(t.text || '').replace(/\{\{caption\}\}/g, caption).replace(/\{\{handle\}\}/g, shortHandle);
+            if (!raw) return;
+            const tx = (Number(t.x) <= 2 ? Number(t.x) * cw : Number(t.x));
+            const ty = (Number(t.y) <= 2 ? Number(t.y) * ch : Number(t.y));
+            const fSize = Math.round(Number(t.size) || 28);
+            ctx.save();
+            ctx.font = `${t.weight || '600'} ${fSize}px ${t.font || '-apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif'}`;
+            ctx.fillStyle = t.color || '#18181b';
+            ctx.textAlign = t.align || 'left';
+            ctx.textBaseline = t.baseline || 'middle';
+            if (t.rot) {
+              ctx.translate(tx, ty);
+              ctx.rotate((Number(t.rot) * Math.PI) / 180);
+              ctx.fillText(raw, 0, 0);
+            } else {
+              ctx.fillText(raw, tx, ty);
+            }
+            ctx.restore();
+          });
+        }
+        return wrapTilt(out);
+      }
+
       // ---- Custom Transparent PNG Frame Template ----
       if (frame === 'customPng') {
         const tplImg = window.__customFrameState && window.__customFrameState.activeImg;
@@ -4033,7 +4179,7 @@
         $('currentFileName').textContent = item.name;
       }
       if (!result) return;
-      const skipCustomDoubleWrap = state.workMode === 'stitch' && state.stitch.layout === 'free' && $('frameType').value === 'customPng';
+      const skipCustomDoubleWrap = state.workMode === 'stitch' && state.stitch.layout === 'free' && ($('frameType').value === 'customPng' || $('frameType').value.startsWith('pack:'));
       if (!state.compareOriginal && !skipCustomDoubleWrap) result = applyFrame(result);
       pc.width = result.width;
       pc.height = result.height;
@@ -4042,7 +4188,7 @@
       // Remove rectangular CSS shadow for transparent floating frames (doublePolaroid / tilt)
       const ft = $('frameType').value;
       const tBg = $('frameTransparentBg') ? $('frameTransparentBg').checked : true;
-      const isFloatingFrame = !state.compareOriginal && ((tBg && ['doublePolaroid', 'desktopWindow', 'scrapbookPolaroid', 'customPng'].includes(ft)) || (ft !== 'none' && $('frameTilt').checked && tBg));
+      const isFloatingFrame = !state.compareOriginal && ((tBg && (['doublePolaroid', 'desktopWindow', 'scrapbookPolaroid', 'customPng'].includes(ft) || ft.startsWith('pack:'))) || (ft !== 'none' && $('frameTilt').checked && tBg));
       pc.classList.toggle('shadow-lg', !isFloatingFrame);
       pc.classList.toggle('rounded-lg', !isFloatingFrame);
 
@@ -4234,7 +4380,11 @@
       const scale = Number($('exportScale').value);
       const ext = fmt === 'image/png' ? 'png' : (fmt === 'image/webp' ? 'webp' : 'jpg');
       const targets = state.workMode === 'stitch'
-        ? [{ name: `NAI_Stitch_${Date.now()}.${ext}`, canvas: applyFrame(renderStitchCanvas(true)) }]
+        ? (() => {
+            const stitched = renderStitchCanvas(true);
+            const skipWrap = state.stitch.layout === 'free' && ($('frameType').value === 'customPng' || $('frameType').value.startsWith('pack:'));
+            return [{ name: `NAI_Stitch_${Date.now()}.${ext}`, canvas: skipWrap ? stitched : applyFrame(stitched) }];
+          })()
         : state.images.map(item => ({
             name: item.name.replace(/\.[^.]+$/, '') + `_protected.${ext}`,
             canvas: applyFrame(renderProtectedSingle(item, true)),
@@ -7410,9 +7560,177 @@
         });
       }
 
-      framesLoadAll().then(items => {
-        window.__customFrameState.saved = items;
+      // ---- JSON Smart Template Packs State & Persistence (shares NAI_Private_Studio_Frames_DB) ----
+      window.__jsonPackState = {
+        packs: [],
+        imgCache: new Map()
+      };
+
+      const preloadPackImages = (pack) => {
+        const cache = window.__jsonPackState.imgCache;
+        const loadOne = (url, key) => {
+          if (!url) return Promise.resolve();
+          if (cache.has(key)) return Promise.resolve();
+          return new Promise((resolve) => {
+            const im = new Image();
+            im.onload = () => { cache.set(key, im); resolve(); };
+            im.onerror = () => resolve();
+            im.src = url;
+          });
+        };
+        return Promise.all([
+          loadOne(pack.overlayPng, pack.id + '_over'),
+          loadOne(pack.underlayPng, pack.id + '_under')
+        ]);
+      };
+
+      const syncJsonPacksUI = () => {
+        const jp = window.__jsonPackState;
+        const sel = $('frameType');
+        // Refresh pack:<id> options in #frameType select
+        if (sel) {
+          Array.from(sel.querySelectorAll('option[data-json-pack="1"]')).forEach(o => o.remove());
+          jp.packs.forEach(p => {
+            const opt = document.createElement('option');
+            opt.value = 'pack:' + p.id;
+            opt.textContent = `[模板包] ${p.name}`;
+            opt.dataset.jsonPack = '1';
+            sel.appendChild(opt);
+          });
+        }
+        const wrap = $('savedJsonPacksWrap');
+        const list = $('savedJsonPacksList');
+        const cnt = $('savedJsonPacksCount');
+        if (!wrap || !list) return;
+        if (!jp.packs.length) {
+          wrap.classList.add('hidden');
+          list.innerHTML = '';
+          if (cnt) cnt.textContent = '0 个';
+          return;
+        }
+        wrap.classList.remove('hidden');
+        if (cnt) cnt.textContent = `${jp.packs.length} 个`;
+        list.innerHTML = '';
+        jp.packs.forEach(p => {
+          const isAct = sel && sel.value === 'pack:' + p.id;
+          const row = document.createElement('div');
+          row.className = `flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg border cursor-pointer transition ${isAct ? 'border-zinc-900 dark:border-zinc-100 bg-zinc-100 dark:bg-zinc-800' : 'ui-border hover:border-zinc-400'}`;
+          const info = document.createElement('div');
+          info.className = 'min-w-0 flex-1';
+          const slotCnt = Array.isArray(p.slots) ? p.slots.length : 0;
+          info.innerHTML = `<div class="text-[11px] font-medium ui-text-primary truncate">${p.name}</div><div class="text-[9px] ui-text-muted truncate">${p.width || 1200}×${p.height || 1500} · ${slotCnt} 个画框槽位${p.description ? ' · ' + p.description : ''}</div>`;
+          const del = document.createElement('button');
+          del.type = 'button';
+          del.className = 'ui-btn px-2 py-0.5 rounded text-[10px] text-red-500 shrink-0';
+          del.textContent = '删除';
+          del.onclick = async (ev) => {
+            ev.stopPropagation();
+            await framesDelete(p.id);
+            jp.packs = jp.packs.filter(x => x.id !== p.id);
+            jp.imgCache.delete(p.id + '_over');
+            jp.imgCache.delete(p.id + '_under');
+            if (sel && sel.value === 'pack:' + p.id) {
+              sel.value = 'none';
+              syncFramePickButtons();
+            }
+            syncJsonPacksUI();
+            renderPreview();
+            showToast('已删除模板包');
+          };
+          row.onclick = async () => {
+            await preloadPackImages(p);
+            if (sel) {
+              sel.value = 'pack:' + p.id;
+              syncFramePickButtons();
+            }
+            syncJsonPacksUI();
+            renderPreview();
+            showToast(`已套用模板包：${p.name}`);
+          };
+          row.appendChild(info);
+          row.appendChild(del);
+          list.appendChild(row);
+        });
+      };
+
+      if ($('btnImportJsonPack') && $('jsonPackInput')) {
+        $('btnImportJsonPack').onclick = () => $('jsonPackInput').click();
+        $('jsonPackInput').onchange = (e) => {
+          const f = e.target.files && e.target.files[0];
+          if (!f) return;
+          const r = new FileReader();
+          r.onload = async (ev) => {
+            try {
+              const data = JSON.parse(String(ev.target.result || ''));
+              if (!data || !Array.isArray(data.slots) || !data.slots.length) {
+                throw new Error('JSON 中缺少 slots 画框槽位数组');
+              }
+              const id = data.id ? String(data.id).replace(/[^a-zA-Z0-9_-]/g, '_') : ('pack_' + Date.now());
+              const pack = {
+                ...data,
+                id,
+                kind: 'jsonPack',
+                name: data.name || f.name.replace(/\.json$/i, ''),
+                createdAt: Date.now()
+              };
+              await framesPut(pack);
+              const exist = window.__jsonPackState.packs.findIndex(x => x.id === id);
+              if (exist >= 0) window.__jsonPackState.packs[exist] = pack;
+              else window.__jsonPackState.packs.unshift(pack);
+              await preloadPackImages(pack);
+              syncJsonPacksUI();
+              $('frameType').value = 'pack:' + id;
+              syncFramePickButtons();
+              syncJsonPacksUI();
+              renderPreview();
+              showToast(`已导入并保存模板包：${pack.name}`);
+            } catch (err) {
+              showToast('导入失败：' + (err.message || 'JSON 格式不正确'));
+            }
+          };
+          r.readAsText(f, 'utf-8');
+          e.target.value = '';
+        };
+      }
+
+      if ($('btnExportSamplePack')) {
+        $('btnExportSamplePack').onclick = () => {
+          const sample = {
+            format: 'nai-studio-frame-pack',
+            version: 1,
+            id: 'sample_double_tilt',
+            name: '示例双框斜拼',
+            description: '主框 + 左下斜切副框特写',
+            width: 1200,
+            height: 1500,
+            transparentBg: true,
+            background: '#f5f5f7',
+            slots: [
+              { id: 'main', label: '主画面', source: 'primary', x: 0.08, y: 0.06, w: 0.84, h: 0.72, rot: 0, radius: 18, fit: 'cover', focusX: 0.5, focusY: 0.35, zoom: 1, frameBg: '#ffffff', innerPadding: 14, shadow: true, zIndex: 1 },
+              { id: 'sub', label: '副特写', source: 'secondary', x: 0.06, y: 0.58, w: 0.44, h: 0.34, rot: 14, radius: 14, fit: 'cover', focusX: 0.5, focusY: 0.26, zoom: 1.15, frameBg: '#ffffff', innerPadding: 12, shadow: true, zIndex: 2 }
+            ],
+            texts: [
+              { text: '{{handle}}', x: 0.92, y: 0.92, size: 28, color: '#52525b', align: 'right', weight: '600' }
+            ]
+          };
+          const blob = new Blob([JSON.stringify(sample, null, 2)], { type: 'application/json' });
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = 'sample-frame-pack.json';
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+          showToast('已下载示例 JSON 模板包');
+        };
+      }
+
+      framesLoadAll().then(async items => {
+        const pngs = items.filter(x => x.kind !== 'jsonPack');
+        const packs = items.filter(x => x.kind === 'jsonPack');
+        window.__customFrameState.saved = pngs;
         renderSavedCustomFrames();
+        window.__jsonPackState.packs = packs;
+        await Promise.all(packs.map(preloadPackImages));
+        syncJsonPacksUI();
       });
 
       // ---- Freeform Multi-Layer Stitch Controller ----
