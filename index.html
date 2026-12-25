@@ -1691,6 +1691,7 @@
             <option value="crossHatch">细密交叉斜纹网</option>
             <option value="halftoneDots">半调波点阵</option>
             <option value="hexShield">蜂巢六边形晶格</option>
+            <option value="frostedMist">哈气磨砂雾 (用擦除笔抹开露原图)</option>
             <option value="customImage">自定义导入底纹图</option>
           </select>
         </div>
@@ -2456,7 +2457,65 @@
       return c;
     }
 
-    function drawPatternLayer(ctx, w, h) {
+    // Global iOS Safari-safe Gaussian-like blur helper
+    function safariSafeBlurCover(targetCtx, srcImg, cw, ch, blurAmt) {
+      const b = Math.max(4, Math.min(100, Number(blurAmt) || 42));
+      const sw = srcImg.naturalWidth || srcImg.width;
+      const sh = srcImg.naturalHeight || srcImg.height;
+      if (!sw || !sh) return;
+      const tinyEdge = Math.round(Math.max(48, Math.min(260, 290 - b * 2.4)));
+      const coverRatio = Math.max(tinyEdge / sw, tinyEdge / sh);
+      const tw = Math.max(16, Math.round(sw * coverRatio));
+      const th = Math.max(16, Math.round(sh * coverRatio));
+      const tc = document.createElement('canvas');
+      tc.width = tw; tc.height = th;
+      const tctx = tc.getContext('2d');
+      tctx.imageSmoothingEnabled = true;
+      tctx.imageSmoothingQuality = 'high';
+      tctx.drawImage(srcImg, 0, 0, tw, th);
+      const rad = Math.max(1, Math.min(10, Math.round(b / 10)));
+      const imgData = tctx.getImageData(0, 0, tw, th);
+      const data = imgData.data;
+      const tmp = new Uint8ClampedArray(data.length);
+      for (let pass = 0; pass < 2; pass++) {
+        for (let y = 0; y < th; y++) {
+          const row = y * tw;
+          for (let x = 0; x < tw; x++) {
+            let r = 0, g = 0, bl = 0, a = 0, cnt = 0;
+            const x0 = Math.max(0, x - rad), x1 = Math.min(tw - 1, x + rad);
+            for (let xx = x0; xx <= x1; xx++) {
+              const i = (row + xx) * 4;
+              r += data[i]; g += data[i + 1]; bl += data[i + 2]; a += data[i + 3]; cnt++;
+            }
+            const o = (row + x) * 4;
+            tmp[o] = r / cnt; tmp[o + 1] = g / cnt; tmp[o + 2] = bl / cnt; tmp[o + 3] = a / cnt;
+          }
+        }
+        for (let x = 0; x < tw; x++) {
+          for (let y = 0; y < th; y++) {
+            let r = 0, g = 0, bl = 0, a = 0, cnt = 0;
+            const y0 = Math.max(0, y - rad), y1 = Math.min(th - 1, y + rad);
+            for (let yy = y0; yy <= y1; yy++) {
+              const i = (yy * tw + x) * 4;
+              r += tmp[i]; g += tmp[i + 1]; bl += tmp[i + 2]; a += tmp[i + 3]; cnt++;
+            }
+            const o = (y * tw + x) * 4;
+            data[o] = r / cnt; data[o + 1] = g / cnt; data[o + 2] = bl / cnt; data[o + 3] = a / cnt;
+          }
+        }
+      }
+      tctx.putImageData(imgData, 0, 0);
+      const bgScale = Math.max(cw / tw, ch / th) * 1.04;
+      const dw = tw * bgScale;
+      const dh = th * bgScale;
+      targetCtx.save();
+      targetCtx.imageSmoothingEnabled = true;
+      targetCtx.imageSmoothingQuality = 'high';
+      targetCtx.drawImage(tc, (cw - dw) / 2, (ch - dh) / 2, dw, dh);
+      targetCtx.restore();
+    }
+
+    function drawPatternLayer(ctx, w, h, srcImg = null) {
       if (!$('patEnabled').checked) return;
       const type = $('patType').value;
       const opacity = Number($('patOpacity').value) / 100;
@@ -2465,7 +2524,35 @@
 
       ctx.save();
       ctx.globalAlpha = opacity;
-      ctx.globalCompositeOperation = blend;
+      ctx.globalCompositeOperation = 'source-over';
+
+      if (type === 'frostedMist') {
+        const activeImg = srcImg || (hasImage() ? state.images[state.currentIndex].img : null);
+        // For frosted mist, draw at strong opacity (at least 0.65 unless user drags very low) in source-over so erasing cleanly reveals crisp art
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.globalAlpha = Math.max(0.15, Math.min(1, opacity * 1.35 + 0.35));
+        if (activeImg) {
+          const mistBlur = Math.max(12, Math.min(88, scale * 0.9 + 16));
+          safariSafeBlurCover(ctx, activeImg, w, h, mistBlur);
+        }
+        const veil = ctx.createLinearGradient(0, 0, 0, h);
+        veil.addColorStop(0, 'rgba(255, 255, 255, 0.14)');
+        veil.addColorStop(0.5, 'rgba(255, 255, 255, 0.05)');
+        veil.addColorStop(1, 'rgba(255, 255, 255, 0.22)');
+        ctx.fillStyle = veil;
+        ctx.fillRect(0, 0, w, h);
+        // Delicate frosted grain specks
+        ctx.fillStyle = 'rgba(255,255,255,0.42)';
+        let s = (state.seed || 7) + 13;
+        const rnd = () => { s = (s * 1664525 + 1013904223) % 4294967296; return s / 4294967296; };
+        const dotCount = Math.min(260, Math.round((w * h) / 6000));
+        for (let i = 0; i < dotCount; i++) {
+          const dx = rnd() * w, dy = rnd() * h, dr = 0.8 + rnd() * 2.4;
+          ctx.beginPath(); ctx.arc(dx, dy, dr, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.restore();
+        return;
+      }
 
       if (type === 'customImage' && state.customPat.img) {
         const src = getTintedAsset(
@@ -2806,7 +2893,7 @@
 
       const patLayer = document.createElement('canvas');
       patLayer.width = w; patLayer.height = h;
-      drawPatternLayer(patLayer.getContext('2d'), w, h);
+      drawPatternLayer(patLayer.getContext('2d'), w, h, item.img);
 
       const wmLayer = document.createElement('canvas');
       wmLayer.width = w; wmLayer.height = h;
@@ -2828,7 +2915,10 @@
         }
       }
 
+      ctx.save();
+      ctx.globalCompositeOperation = ($('patType').value === 'frostedMist') ? 'source-over' : ($('patBlendMode').value || 'source-over');
       ctx.drawImage(patLayer, 0, 0);
+      ctx.restore();
       drawNoiseAndShift(ctx, w, h);
       ctx.drawImage(wmLayer, 0, 0);
       drawStamp(ctx, w, h);
@@ -4526,7 +4616,7 @@
         pipC.width = result.width;
         pipC.height = result.height;
         pipC.getContext('2d').drawImage(result, 0, 0);
-        pipC.classList.toggle('canvas-pan-lock', ($('frameType').value !== 'none' && hasImage()) || (state.workMode === 'stitch' && state.stitch.layout === 'free' && hasImage()));
+        pipC.classList.toggle('canvas-pan-lock', (state.eraserActive && state.workMode === 'single') || ($('frameType').value !== 'none' && hasImage()) || (state.workMode === 'stitch' && state.stitch.layout === 'free' && hasImage()));
       }
       updateMobilePipVisibility();
       const alphaHint = $('exportAlphaHint');
@@ -4676,10 +4766,12 @@
       renderPreview();
     }
 
-    function paintEraseAt(clientX, clientY) {
+    let activeEraseCanvas = null;
+    function paintEraseAt(clientX, clientY, targetCanvas = null) {
       if (!hasImage() || state.workMode !== 'single') return;
-      const pc = $('previewCanvas');
-      const rect = pc.getBoundingClientRect();
+      const target = targetCanvas || activeEraseCanvas || $('previewCanvas');
+      if (!target) return;
+      const rect = target.getBoundingClientRect();
       const item = state.images[state.currentIndex];
       const mx = ((clientX - rect.left) / rect.width) * item.width;
       const my = ((clientY - rect.top) / rect.height) * item.height;
@@ -4687,10 +4779,24 @@
       const mctx = item.eraseMask.getContext('2d');
       mctx.save();
       mctx.globalCompositeOperation = state.brushMode === 'erase' ? 'source-over' : 'destination-out';
-      mctx.fillStyle = '#000';
-      mctx.beginPath();
-      mctx.arc(mx, my, radius / 2, 0, Math.PI * 2);
-      mctx.fill();
+      if ($('patType') && $('patType').value === 'frostedMist') {
+        // Silky feathered airbrush gradient so wiped fog melts smoothly into the sharp art (like Procreate/ibisPaint!)
+        const softR = radius * 0.85;
+        const grad = mctx.createRadialGradient(mx, my, softR * 0.08, mx, my, softR);
+        grad.addColorStop(0, 'rgba(0,0,0,0.44)');
+        grad.addColorStop(0.45, 'rgba(0,0,0,0.22)');
+        grad.addColorStop(0.78, 'rgba(0,0,0,0.06)');
+        grad.addColorStop(1, 'rgba(0,0,0,0)');
+        mctx.fillStyle = grad;
+        mctx.beginPath();
+        mctx.arc(mx, my, softR, 0, Math.PI * 2);
+        mctx.fill();
+      } else {
+        mctx.fillStyle = '#000';
+        mctx.beginPath();
+        mctx.arc(mx, my, radius / 2, 0, Math.PI * 2);
+        mctx.fill();
+      }
       mctx.restore();
       renderPreview();
     }
@@ -4857,32 +4963,61 @@
     window.addEventListener('pointerup', () => { if (state.compareOriginal) setCmp(false); });
     $('btnRandomSeed').onclick = () => { state.seed = Math.floor(Math.random() * 999999); renderPreview(); showToast('已刷新随机扰动'); };
 
-    // Eraser
-    $('btnToggleEraser').onclick = () => {
-      state.eraserActive = !state.eraserActive;
+    // Eraser (tapping the active Erase/Restore button again toggles off the eraser!)
+    const syncEraserUI = () => {
       $('btnToggleEraser').classList.toggle('eraser-active-btn', state.eraserActive);
       $('eraserStatusPill').textContent = state.eraserActive ? '已激活' : '未激活';
-      $('brushCursor').classList.toggle('hidden', !state.eraserActive);
+      if (!state.eraserActive) $('brushCursor').classList.add('hidden');
+      const isEraseOn = state.eraserActive && state.brushMode === 'erase';
+      const isRestoreOn = state.eraserActive && state.brushMode === 'restore';
+      $('btnBrushModeErase').className = `${isEraseOn ? 'ui-btn-primary' : 'ui-btn'} px-2.5 py-1 rounded-md text-[11px] font-medium`;
+      $('btnBrushModeRestore').className = `${isRestoreOn ? 'ui-btn-primary' : 'ui-btn'} px-2.5 py-1 rounded-md text-[11px] font-medium`;
+      renderPreview();
+    };
+    $('btnToggleEraser').onclick = () => {
+      state.eraserActive = !state.eraserActive;
+      syncEraserUI();
     };
     $('btnBrushModeErase').onclick = () => {
-      state.brushMode = 'erase';
-      $('btnBrushModeErase').className = 'ui-btn-primary px-2.5 py-1 rounded-md text-[11px] font-medium';
-      $('btnBrushModeRestore').className = 'ui-btn px-2.5 py-1 rounded-md text-[11px] font-medium';
+      if (state.eraserActive && state.brushMode === 'erase') {
+        state.eraserActive = false;
+      } else {
+        state.eraserActive = true;
+        state.brushMode = 'erase';
+      }
+      syncEraserUI();
     };
     $('btnBrushModeRestore').onclick = () => {
-      state.brushMode = 'restore';
-      $('btnBrushModeRestore').className = 'ui-btn-primary px-2.5 py-1 rounded-md text-[11px] font-medium';
-      $('btnBrushModeErase').className = 'ui-btn px-2.5 py-1 rounded-md text-[11px] font-medium';
+      if (state.eraserActive && state.brushMode === 'restore') {
+        state.eraserActive = false;
+      } else {
+        state.eraserActive = true;
+        state.brushMode = 'restore';
+      }
+      syncEraserUI();
     };
     $('btnQuickEraseFace').onclick = () => {
       if (!hasImage()) return showToast('请先导入图片');
       const item = state.images[state.currentIndex];
       const mctx = item.eraseMask.getContext('2d');
       mctx.save();
-      mctx.fillStyle = '#000';
-      mctx.beginPath();
-      mctx.ellipse(item.width * 0.5, item.height * 0.28, item.width * 0.16, item.height * 0.14, 0, 0, Math.PI * 2);
-      mctx.fill();
+      if ($('patType') && $('patType').value === 'frostedMist') {
+        const cx = item.width * 0.5, cy = item.height * 0.28;
+        const rr = Math.max(item.width * 0.24, item.height * 0.21);
+        const fg = mctx.createRadialGradient(cx, cy, rr * 0.22, cx, cy, rr);
+        fg.addColorStop(0, 'rgba(0,0,0,1)');
+        fg.addColorStop(0.55, 'rgba(0,0,0,0.72)');
+        fg.addColorStop(1, 'rgba(0,0,0,0)');
+        mctx.fillStyle = fg;
+        mctx.beginPath();
+        mctx.arc(cx, cy, rr, 0, Math.PI * 2);
+        mctx.fill();
+      } else {
+        mctx.fillStyle = '#000';
+        mctx.beginPath();
+        mctx.ellipse(item.width * 0.5, item.height * 0.28, item.width * 0.16, item.height * 0.14, 0, 0, Math.PI * 2);
+        mctx.fill();
+      }
       mctx.restore();
       renderPreview();
       showToast('已擦除中心脸部区域');
@@ -4948,14 +5083,28 @@
       c.addEventListener('touchmove', (e) => preventTouchScrollIfInteractive(c, e), { passive: false });
     });
 
+    const startEraseOnCanvas = (target, e) => {
+      e.preventDefault();
+      state.isDrawingErase = true;
+      activeEraseCanvas = target;
+      const cur = $('brushCursor');
+      if (cur && state.eraserActive) {
+        const sz = Number($('eraserSize').value);
+        cur.style.left = e.clientX + 'px';
+        cur.style.top = e.clientY + 'px';
+        cur.style.width = sz + 'px';
+        cur.style.height = sz + 'px';
+        cur.classList.remove('hidden');
+      }
+      if (target.setPointerCapture && e.pointerId != null) {
+        try { target.setPointerCapture(e.pointerId); } catch (_) {}
+      }
+      paintEraseAt(e.clientX, e.clientY, target);
+    };
+
     pc.addEventListener('pointerdown', (e) => {
       if (state.eraserActive && state.workMode === 'single') {
-        e.preventDefault();
-        state.isDrawingErase = true;
-        if (pc.setPointerCapture && e.pointerId != null) {
-          try { pc.setPointerCapture(e.pointerId); } catch (_) {}
-        }
-        paintEraseAt(e.clientX, e.clientY);
+        startEraseOnCanvas(pc, e);
         return;
       }
       if (beginCanvasPan(pc, e)) e.preventDefault();
@@ -4963,22 +5112,27 @@
 
     if (pipC) {
       pipC.addEventListener('pointerdown', (e) => {
+        if (state.eraserActive && state.workMode === 'single') {
+          startEraseOnCanvas(pipC, e);
+          return;
+        }
         if (beginCanvasPan(pipC, e)) e.preventDefault();
       });
     }
 
     window.addEventListener('pointermove', (e) => {
-      if (state.eraserActive) {
+      if (state.eraserActive && (e.pointerType !== 'touch' || state.isDrawingErase)) {
         const cur = $('brushCursor');
         const sz = Number($('eraserSize').value);
         cur.style.left = e.clientX + 'px';
         cur.style.top = e.clientY + 'px';
         cur.style.width = sz + 'px';
         cur.style.height = sz + 'px';
+        cur.classList.remove('hidden');
       }
       if (state.isDrawingErase) {
         e.preventDefault();
-        paintEraseAt(e.clientX, e.clientY);
+        paintEraseAt(e.clientX, e.clientY, activeEraseCanvas);
       }
       if (state.isPanningFrame) {
         e.preventDefault();
@@ -4993,8 +5147,13 @@
       }
     }, { passive: false });
 
-    const endCanvasInteraction = () => {
+    const endCanvasInteraction = (e) => {
       state.isDrawingErase = false;
+      activeEraseCanvas = null;
+      if (e && e.pointerType === 'touch') {
+        const cur = $('brushCursor');
+        if (cur) cur.classList.add('hidden');
+      }
       if (state.isPanningFrame) {
         state.isPanningFrame = false;
         if (activePanCanvas) activePanCanvas.style.cursor = '';
