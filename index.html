@@ -2032,6 +2032,7 @@
               <option value="polaroid">📸 经典拍立得相纸框</option>
               <option value="snsCard">📕 INS / 小红书晒图卡</option>
               <option value="filmStrip">🎬 35mm 复古胶片框</option>
+              <option value="ticketBlur">梦幻磨砂票据框 (高斯模糊底 · 票根)</option>
               <option value="customPng">自定义透明底 PNG 模板</option>
             </select>
           </div>
@@ -2176,6 +2177,26 @@
               <input id="frameTransparentBg" type="checkbox" checked />
               <span class="ui-switch-track"></span>
             </label>
+          </div>
+
+          <div class="ui-subcard p-3 flex flex-col gap-2">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <div class="text-xs font-medium ui-text-primary">磨砂模糊底色（原图氛围底）</div>
+                <div class="text-[11px] ui-text-muted">所有边框款式通用，自动取原图高斯模糊铺底</div>
+              </div>
+              <label class="ui-switch shrink-0">
+                <input id="frameBlurBg" type="checkbox" />
+                <span class="ui-switch-track"></span>
+              </label>
+            </div>
+            <div>
+              <div class="flex justify-between text-[11px] mb-1">
+                <span class="ui-text-secondary">模糊程度</span>
+                <span id="frameBlurStrengthVal" class="ui-text-primary font-medium">42px</span>
+              </div>
+              <input id="frameBlurStrength" type="range" min="8" max="90" value="42" class="w-full" />
+            </div>
           </div>
 
           <div class="ui-subcard p-3 flex items-center justify-between gap-2">
@@ -2907,8 +2928,39 @@
       const focusY = Number($('collageFocusY').value) / 100;
       const w = srcCanvas.width, h = srcCanvas.height;
 
+      const blurBgOn = $('frameBlurBg') ? $('frameBlurBg').checked : false;
+      const blurPx = $('frameBlurStrength') ? Number($('frameBlurStrength').value) : 42;
+
+      const wrapBlurBackdrop = (canvas) => {
+        if (!blurBgOn || frame === 'ticketBlur') return canvas;
+        const padX = Math.round(Math.max(canvas.width, canvas.height) * 0.08);
+        const padY = Math.round(Math.max(canvas.width, canvas.height) * 0.08);
+        const bw = canvas.width + padX * 2;
+        const bh = canvas.height + padY * 2;
+        const bc = document.createElement('canvas');
+        bc.width = bw;
+        bc.height = bh;
+        const bctx = bc.getContext('2d');
+        bctx.save();
+        const bgScale = Math.max(bw / w, bh / h) * 1.18;
+        const dw = w * bgScale;
+        const dh = h * bgScale;
+        try {
+          bctx.filter = `blur(${blurPx}px) saturate(1.16) brightness(1.05)`;
+        } catch (e) {}
+        bctx.drawImage(srcCanvas, (bw - dw) / 2, (bh - dh) / 2, dw, dh);
+        bctx.restore();
+        const veil = bctx.createLinearGradient(0, 0, 0, bh);
+        veil.addColorStop(0, 'rgba(255,255,255,0.24)');
+        veil.addColorStop(1, 'rgba(244,246,252,0.28)');
+        bctx.fillStyle = veil;
+        bctx.fillRect(0, 0, bw, bh);
+        bctx.drawImage(canvas, padX, padY);
+        return bc;
+      };
+
       const wrapTilt = (canvas) => {
-        if (!tilt) return canvas;
+        if (!tilt) return wrapBlurBackdrop(canvas);
         const pad = Math.round(Math.max(canvas.width, canvas.height) * 0.065);
         const tw = canvas.width + pad * 2;
         const th = canvas.height + pad * 2;
@@ -2930,7 +2982,7 @@
         tctx.shadowOffsetY = Math.round(pad * 0.2);
         tctx.drawImage(canvas, -canvas.width / 2, -canvas.height / 2);
         tctx.restore();
-        return tc;
+        return wrapBlurBackdrop(tc);
       };
 
       const out = document.createElement('canvas');
@@ -3966,6 +4018,225 @@
         return wrapTilt(out);
       }
 
+      // ---- Frosted Ticket over Gaussian-Blurred Background ----
+      if (frame === 'ticketBlur') {
+        const cw = 1320;
+        const ch = 1220;
+        out.width = cw;
+        out.height = ch;
+        ctx = out.getContext('2d');
+
+        // Layer 1: Full-bleed Gaussian-blurred artwork background (oversized to avoid edge halo)
+        ctx.save();
+        const bgScale = Math.max(cw / w, ch / h) * 1.18;
+        const bw = w * bgScale;
+        const bh = h * bgScale;
+        try {
+          ctx.filter = `blur(${blurPx}px) saturate(1.16) brightness(1.06)`;
+        } catch (e) {}
+        ctx.drawImage(srcCanvas, (cw - bw) / 2, (ch - bh) / 2, bw, bh);
+        ctx.restore();
+
+        // Dreamy milky haze veil
+        const veil = ctx.createLinearGradient(0, 0, 0, ch);
+        veil.addColorStop(0, 'rgba(255,255,255,0.28)');
+        veil.addColorStop(0.5, 'rgba(255,255,255,0.14)');
+        veil.addColorStop(1, 'rgba(244,246,252,0.32)');
+        ctx.fillStyle = veil;
+        ctx.fillRect(0, 0, cw, ch);
+
+        // Ticket geometry
+        const tw = Math.round(cw * 0.78);
+        const th = Math.round(ch * 0.42);
+        const tx = Math.round((cw - tw) / 2);
+        const ty = Math.round((ch - th) / 2 + ch * 0.04);
+        const perfX = tx + Math.round(tw * 0.695);
+        const notchR = Math.round(th * 0.072);
+        const sideR = Math.round(th * 0.042);
+
+        const buildTicketPath = () => {
+          ctx.beginPath();
+          // Top edge up to perforation notch
+          ctx.moveTo(tx, ty);
+          ctx.lineTo(perfX - notchR, ty);
+          ctx.arc(perfX, ty, notchR, Math.PI, 0, true);
+          ctx.lineTo(tx + tw, ty);
+
+          // Right edge scalloped notches (3 evenly spaced)
+          const rPositions = [0.22, 0.5, 0.78];
+          rPositions.forEach(p => {
+            const ny = ty + th * p;
+            ctx.lineTo(tx + tw, ny - sideR);
+            ctx.arc(tx + tw, ny, sideR, -Math.PI / 2, Math.PI / 2, true);
+          });
+          ctx.lineTo(tx + tw, ty + th);
+
+          // Bottom edge back through perforation notch
+          ctx.lineTo(perfX + notchR, ty + th);
+          ctx.arc(perfX, ty + th, notchR, 0, Math.PI, true);
+          ctx.lineTo(tx, ty + th);
+
+          // Left edge scalloped notches
+          [...rPositions].reverse().forEach(p => {
+            const ny = ty + th * p;
+            ctx.lineTo(tx, ny + sideR);
+            ctx.arc(tx, ny, sideR, Math.PI / 2, -Math.PI / 2, true);
+          });
+          ctx.closePath();
+        };
+
+        // Layer 2: Soft floating drop shadow & frosted translucent ticket body
+        ctx.save();
+        ctx.shadowColor = 'rgba(24,32,48,0.18)';
+        ctx.shadowBlur = 44;
+        ctx.shadowOffsetY = 18;
+        buildTicketPath();
+        ctx.fillStyle = 'rgba(255,255,255,0.68)';
+        ctx.fill();
+        ctx.restore();
+
+        ctx.save();
+        buildTicketPath();
+        ctx.clip();
+        const frost = ctx.createLinearGradient(tx, ty, tx + tw, ty + th);
+        frost.addColorStop(0, 'rgba(255,255,255,0.62)');
+        frost.addColorStop(0.55, 'rgba(248,250,255,0.44)');
+        frost.addColorStop(1, 'rgba(255,255,255,0.66)');
+        ctx.fillStyle = frost;
+        ctx.fillRect(tx, ty, tw, th);
+
+        // Delicate left ribbon trim
+        ctx.fillStyle = 'rgba(255,255,255,0.42)';
+        ctx.fillRect(tx + Math.round(tw * 0.048), ty, Math.round(tw * 0.016), th);
+
+        // Layer 3: Crisp artwork window inside left stub
+        const winPadX = Math.round(tw * 0.095);
+        const winPadY = Math.round(th * 0.125);
+        const winX = tx + winPadX;
+        const winY = ty + winPadY;
+        const winW = (perfX - notchR - Math.round(tw * 0.032)) - winX;
+        const winH = th - winPadY * 2;
+        drawFramedArtwork(ctx, srcCanvas, winX, winY, winW, winH, 8, false);
+
+        // Subtle crisp white border around artwork window
+        frameRoundRect(ctx, winX, winY, winW, winH, 8);
+        ctx.strokeStyle = 'rgba(255,255,255,0.88)';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        // Layer 4: Vertical dashed perforation line
+        ctx.save();
+        ctx.setLineDash([12, 12]);
+        ctx.strokeStyle = 'rgba(100,116,139,0.42)';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(perfX, ty + notchR + 12);
+        ctx.lineTo(perfX, ty + th - notchR - 12);
+        ctx.stroke();
+        ctx.restore();
+
+        // Layer 5: Minimalist wavy postmark stamp overlapping top-right of artwork window
+        ctx.save();
+        const stX = perfX - Math.round(tw * 0.02);
+        const stY = winY + Math.round(winH * 0.16);
+        ctx.translate(stX, stY);
+        ctx.rotate(-0.08);
+        ctx.strokeStyle = 'rgba(100,116,139,0.42)';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.arc(0, 0, 58, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(0, 0, 48, 0, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = 'rgba(100,116,139,0.52)';
+        ctx.font = '600 18px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('仅展示', 0, 0);
+        ctx.font = '500 10px ui-monospace, monospace';
+        ctx.fillText('DISPLAY ONLY', 0, -24);
+        ctx.fillText('NO REPOST', 0, 24);
+        // Wavy cancellation lines to the right
+        ctx.strokeStyle = 'rgba(100,116,139,0.34)';
+        ctx.lineWidth = 1.8;
+        for (let k = -2; k <= 2; k++) {
+          ctx.beginPath();
+          const ly = k * 9;
+          ctx.moveTo(64, ly);
+          ctx.bezierCurveTo(86, ly - 5, 108, ly + 5, 130, ly);
+          ctx.bezierCurveTo(152, ly - 5, 174, ly + 5, 196, ly);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // Layer 6: Right stub vertical title + minimal barcode + handle
+        const stubCX = perfX + (tx + tw - perfX) / 2;
+        ctx.save();
+        ctx.translate(stubCX - 28, ty + th / 2);
+        ctx.rotate(-Math.PI / 2);
+        ctx.fillStyle = 'rgba(255,255,255,0.92)';
+        ctx.shadowColor = 'rgba(51,65,85,0.28)';
+        ctx.shadowBlur = 8;
+        ctx.font = 'italic 300 62px Georgia, "Times New Roman", serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('Sample', 0, 0);
+        ctx.restore();
+
+        // Subtitle handle on right stub
+        ctx.save();
+        ctx.translate(stubCX + 26, ty + th / 2);
+        ctx.rotate(-Math.PI / 2);
+        ctx.fillStyle = 'rgba(71,85,105,0.62)';
+        ctx.font = '500 14px ui-monospace, -apple-system, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(shortHandle, 0, 0);
+        ctx.restore();
+
+        // Tiny crisp vertical barcode accent
+        ctx.save();
+        ctx.fillStyle = 'rgba(71,85,105,0.36)';
+        const bcX = stubCX + 48;
+        let bcY = ty + th * 0.34;
+        const barH = [4, 2, 6, 3, 2, 5, 2, 3, 6, 2, 4, 2, 5, 3, 2];
+        barH.forEach(bhVal => {
+          ctx.fillRect(bcX, bcY, 22, bhVal);
+          bcY += bhVal + 4;
+        });
+        ctx.restore();
+
+        ctx.restore(); // end clip
+
+        // Crisp translucent ticket outline stroke
+        ctx.save();
+        buildTicketPath();
+        ctx.strokeStyle = 'rgba(255,255,255,0.85)';
+        ctx.lineWidth = 2.4;
+        ctx.stroke();
+        ctx.restore();
+
+        // Layer 7: Subtle pastel paperclip at top-left corner of ticket
+        ctx.save();
+        ctx.translate(tx + 72, ty + 14);
+        ctx.rotate(0.72);
+        ctx.strokeStyle = 'rgba(241,226,232,0.95)';
+        ctx.shadowColor = 'rgba(30,41,59,0.22)';
+        ctx.shadowBlur = 8;
+        ctx.lineWidth = 7;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-18, -36);
+        ctx.lineTo(-18, 22);
+        ctx.arc(0, 22, 18, Math.PI, 0, true);
+        ctx.lineTo(18, -42);
+        ctx.arc(4, -42, 14, 0, Math.PI, true);
+        ctx.lineTo(-10, 12);
+        ctx.arc(0, 12, 10, Math.PI, 0, true);
+        ctx.lineTo(10, -24);
+        ctx.stroke();
+        ctx.restore();
+
+        return wrapTilt(out);
+      }
+
       // ---- 35mm Film Strip ----
       if (frame === 'filmStrip') {
         const sw = Math.round(w * 0.095), tb = Math.round(w * 0.062);
@@ -4188,7 +4459,8 @@
       // Remove rectangular CSS shadow for transparent floating frames (doublePolaroid / tilt)
       const ft = $('frameType').value;
       const tBg = $('frameTransparentBg') ? $('frameTransparentBg').checked : true;
-      const isFloatingFrame = !state.compareOriginal && ((tBg && (['doublePolaroid', 'desktopWindow', 'scrapbookPolaroid', 'customPng'].includes(ft) || ft.startsWith('pack:'))) || (ft !== 'none' && $('frameTilt').checked && tBg));
+      const blurOnNow = $('frameBlurBg') ? $('frameBlurBg').checked : false;
+      const isFloatingFrame = !state.compareOriginal && !blurOnNow && ((tBg && (['doublePolaroid', 'desktopWindow', 'scrapbookPolaroid', 'customPng'].includes(ft) || ft.startsWith('pack:'))) || (ft !== 'none' && $('frameTilt').checked && tBg));
       pc.classList.toggle('shadow-lg', !isFloatingFrame);
       pc.classList.toggle('rounded-lg', !isFloatingFrame);
 
@@ -4757,6 +5029,8 @@
     bindVal('frameZoom', 'frameZoomVal', '%');
     bindVal('frameOffsetX', 'frameOffsetXVal', '%');
     bindVal('frameOffsetY', 'frameOffsetYVal', '%');
+    if ($('frameBlurStrength')) bindVal('frameBlurStrength', 'frameBlurStrengthVal', 'px');
+    if ($('frameBlurBg')) $('frameBlurBg').addEventListener('change', renderPreview);
     if ($('frameRotate')) bindVal('frameRotate', 'frameRotateVal', '°');
 
     const syncBottomSlidersToFreeLayer = (key, val) => {
