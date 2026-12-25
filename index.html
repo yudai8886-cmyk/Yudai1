@@ -7915,6 +7915,7 @@
         const sel = $('frameType');
         // Refresh pack:<id> options in #frameType select
         if (sel) {
+          const prevVal = sel.value;
           Array.from(sel.querySelectorAll('option[data-json-pack="1"]')).forEach(o => o.remove());
           jp.packs.forEach(p => {
             const opt = document.createElement('option');
@@ -7923,6 +7924,9 @@
             opt.dataset.jsonPack = '1';
             sel.appendChild(opt);
           });
+          if (prevVal && Array.from(sel.options).some(o => o.value === prevVal)) {
+            sel.value = prevVal;
+          }
         }
         const wrap = $('savedJsonPacksWrap');
         const list = $('savedJsonPacksList');
@@ -8003,6 +8007,8 @@
               const exist = window.__jsonPackState.packs.findIndex(x => x.id === id);
               if (exist >= 0) window.__jsonPackState.packs[exist] = pack;
               else window.__jsonPackState.packs.unshift(pack);
+              window.__jsonPackState.imgCache.delete(id + '_over');
+              window.__jsonPackState.imgCache.delete(id + '_under');
               await preloadPackImages(pack);
               syncJsonPacksUI();
               $('frameType').value = 'pack:' + id;
