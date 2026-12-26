@@ -534,7 +534,7 @@
         <button id="btnWorkspaceStudio" type="button" class="mode-pill-btn active flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5"><svg class="icon-sm inline-block shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/></svg><span>生图</span></button>
         <button id="btnWorkspaceLibrary" type="button" class="mode-pill-btn flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5"><svg class="icon-sm inline-block shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>素材库</span></button>
         <button id="btnWorkspaceGallery" type="button" class="mode-pill-btn flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5"><svg class="icon-sm inline-block shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg><span>图库</span><span id="headerGalleryCount" class="text-[10px] opacity-70"></span></button>
-        <button id="btnWorkspaceProtect" type="button" class="mode-pill-btn flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5"><svg class="icon-sm inline-block shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3.2v5.3c0 4.6-3 8.5-7 9.5-4-1-7-4.9-7-9.5V6.2L12 3z"/><path d="M9 12.2l2 2 4-4.2"/></svg><span>护图/拼图</span><span id="headerProtectCount" class="text-[10px] opacity-70"></span></button>
+        <button id="btnWorkspaceProtect" type="button" class="mode-pill-btn flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5"><svg class="icon-sm inline-block shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3.2v5.3c0 4.6-3 8.5-7 9.5-4-1-7-4.9-7-9.5V6.2L12 3z"/><path d="M9 12.2l2 2 4-4.2"/></svg><span>加工</span><span id="headerProtectCount" class="text-[10px] opacity-70"></span></button>
       </div>
 
       <div class="flex items-center gap-2 order-2 sm:order-3">
@@ -1173,12 +1173,13 @@
     <div class="ui-panel p-4 flex flex-wrap items-center justify-between gap-3">
       <div>
         <h2 class="text-sm sm:text-base font-semibold ui-text-primary">素材库</h2>
-        <p class="text-[11px] ui-text-muted mt-0.5">可视化管理你的画师串、角色预设与 Vibe 组；点开卡片即可编辑，点「启用」会自动在生图时组合。</p>
+        <p class="text-[11px] ui-text-muted mt-0.5">可视化管理你的画师串、角色预设、Vibe 组与画面提示词；点「启用」或「插入生图」即可直接开跑。</p>
       </div>
-      <div class="mode-pill-group">
+      <div class="mode-pill-group flex-wrap">
         <button id="btnLibTabArtist" type="button" class="mode-pill-btn active">画师串 <span id="libCountArtist" class="text-[10px] opacity-70 ml-0.5"></span></button>
         <button id="btnLibTabChar" type="button" class="mode-pill-btn">角色预设 <span id="libCountChar" class="text-[10px] opacity-70 ml-0.5"></span></button>
         <button id="btnLibTabVibe" type="button" class="mode-pill-btn">Vibe 组 <span id="libCountVibe" class="text-[10px] opacity-70 ml-0.5"></span></button>
+        <button id="btnLibTabRecipe" type="button" class="mode-pill-btn">画面提示词 <span id="libCountRecipe" class="text-[10px] opacity-70 ml-0.5"></span></button>
       </div>
     </div>
 
@@ -1208,25 +1209,64 @@
       </div>
       <div id="libVibeGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3"></div>
     </div>
+
+    <!-- Library Panel 4: Scene Prompts (moved from Gallery) -->
+    <div id="libPanelRecipe" class="hidden flex flex-col gap-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span class="text-xs font-medium ui-text-secondary">纯画面提示词 + 480px 压缩预览图；点「插入生图」自动填入（画师串与角色会后台合并）</span>
+        <button id="btnNewManualRecipe" type="button" class="ui-btn-primary px-3 py-1.5 rounded-lg text-xs font-medium">+ 手动新建提示词</button>
+      </div>
+      <div class="ui-panel px-3 py-2.5 flex flex-col gap-2.5">
+        <div id="recipeTagFilterBar" class="flex flex-wrap items-center gap-1.5 w-full"></div>
+        <div class="flex items-center gap-1.5 pt-2 border-t ui-divider">
+          <input id="recipeNewTagInput" type="text" maxlength="20" class="ui-input flex-1 min-w-0 sm:flex-initial sm:w-44 px-2.5 py-1 text-[11px]" placeholder="新标签，如 单人 / 双人 / NSFW" />
+          <button id="btnRecipeAddTag" type="button" class="ui-btn px-3 py-1 rounded-md text-[11px] font-medium whitespace-nowrap shrink-0">+ 添加</button>
+        </div>
+      </div>
+      <div id="recipeGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3"></div>
+    </div>
   </section>
 
   <!-- ==================== PERSISTENT GALLERY WORKSPACE ==================== -->
   <section id="galleryWorkspace" class="hidden flex-1 max-w-7xl w-full mx-auto p-3 sm:p-5 flex flex-col gap-4">
-    <div class="ui-panel p-4 flex flex-wrap items-center justify-between gap-3">
-      <div>
-        <div class="flex items-center gap-2">
-          <h2 class="text-sm sm:text-base font-semibold ui-text-primary">本地持久化图库</h2>
-          <span id="galleryTotalBadge" class="text-[11px] px-2 py-0.5 rounded-full ui-badge-neutral">0 张</span>
-          <span id="gallerySizeBadge" class="text-[11px] ui-text-muted">0 MB</span>
+    <div class="ui-panel p-4 flex flex-col gap-3">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h2 class="text-sm sm:text-base font-semibold ui-text-primary">本地持久化图库</h2>
+            <span id="galleryTotalBadge" class="text-[11px] px-2 py-0.5 rounded-full ui-badge-neutral">0 张</span>
+            <span id="gallerySizeBadge" class="text-[11px] ui-text-muted">0 MB</span>
+          </div>
+          <p class="text-[11px] ui-text-muted mt-0.5">原图可随时存相册，点开大图可「存提示词」归档到素材库；旧图可先提取配方再一键瘦身省空间。</p>
         </div>
-        <p class="text-[11px] ui-text-muted mt-0.5">每次生成的图片自动存入浏览器本地图库（刷新不丢），也可导入相册图，随时多选送去护图、存角色/画师例图或删除。</p>
       </div>
-      <div class="flex items-center gap-2 flex-wrap">
+
+      <!-- Compact Storage Meter Strip -->
+      <div id="galleryStorageStrip" class="ui-well px-3 py-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 text-[11px]">
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
+          <span class="ui-text-secondary">配置存储 <strong id="storageLocalLabel" class="font-medium ui-text-primary">--</strong></span>
+          <span class="ui-text-secondary">图库空间 <strong id="storageIdbLabel" class="font-medium ui-text-primary">--</strong></span>
+        </div>
+        <span id="storageWarnPill" class="hidden text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 font-medium">配置空间偏满，建议清理例图</span>
+      </div>
+
+      <!-- Actions for Gallery -->
+      <div id="galleryAllActions" class="flex items-center gap-2 flex-wrap">
         <label class="ui-btn px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer">
           + 从相册存入图库
           <input id="galleryImportInput" type="file" accept="image/*" multiple class="hidden" />
         </label>
         <button id="btnGallerySelectAll" type="button" class="ui-btn px-3 py-1.5 rounded-lg text-xs font-medium">全选 / 取消</button>
+        <select id="gallerySlimDaysSelect" class="ui-input px-2.5 py-1.5 rounded-lg text-xs cursor-pointer" title="自动勾选 N 天前尚未瘦身的图片，确认后再点「瘦身所选」">
+          <option value="">按天数选旧图…</option>
+          <option value="7">勾选 7 天前未瘦身</option>
+          <option value="14">勾选 14 天前未瘦身</option>
+          <option value="30">勾选 30 天前未瘦身</option>
+        </select>
+        <button id="btnGalleryBatchSlim" type="button" class="ui-btn inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium" title="先提取配方再压成 480px WebP 缩略图">
+          <svg class="icon-sm inline-block shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+          <span>瘦身所选</span>
+        </button>
         <button id="btnGalleryBatchProtect" type="button" class="ui-btn-primary inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium"><svg class="icon-sm inline-block shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3.2v5.3c0 4.6-3 8.5-7 9.5-4-1-7-4.9-7-9.5V6.2L12 3z"/><path d="M9 12.2l2 2 4-4.2"/></svg><span>所选送去护图 (<span id="gallerySelCount">0</span>)</span></button>
         <button id="btnGalleryBatchDelete" type="button" class="ui-btn inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs text-red-500"><svg class="icon-sm inline-block shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg><span>删除所选</span></button>
       </div>
@@ -1290,6 +1330,14 @@
         <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3.2v5.3c0 4.6-3 8.5-7 9.5-4-1-7-4.9-7-9.5V6.2L12 3z"/><path d="M9 12.2l2 2 4-4.2"/></svg>
         <span>护图</span>
       </button>
+      <button id="btnLbInsertPrompt" type="button" class="hidden px-3.5 py-2 rounded-xl bg-white text-zinc-900 hover:bg-zinc-200 text-xs font-medium inline-flex items-center gap-1.5 transition">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+        <span>插入生图</span>
+      </button>
+      <button id="btnLbSaveRecipe" type="button" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-medium inline-flex items-center gap-1.5 transition">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+        <span id="lbSaveRecipeLabel">存提示词</span>
+      </button>
       <button id="btnLbMeta" type="button" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-medium inline-flex items-center gap-1.5 transition">
         <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
         <span>元数据</span>
@@ -1302,6 +1350,57 @@
         <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>
         <span>删除</span>
       </button>
+    </div>
+  </div>
+
+  <!-- Save / Edit Scene Prompt Recipe Modal -->
+  <div id="saveRecipeModal" class="hidden fixed inset-0 z-[72] flex items-center justify-center p-4" style="background: rgba(0,0,0,0.52); backdrop-filter: blur(4px);">
+    <div class="ui-panel w-full max-w-md p-4 sm:p-5 flex flex-col gap-3 max-h-[90vh] overflow-y-auto custom-scroll">
+      <div class="flex items-center justify-between border-b ui-divider pb-2.5">
+        <h3 id="recipeModalTitle" class="text-sm font-semibold ui-text-primary">保存为画面提示词</h3>
+        <button id="btnCloseRecipeModal" type="button" class="ui-btn px-2 py-1 rounded-lg text-xs">✕</button>
+      </div>
+      <div class="flex items-start gap-3">
+        <div id="recipeModalThumbBox" role="button" tabindex="0" title="点击从相册选择参考图" class="relative w-16 h-20 rounded-lg ui-subcard border ui-divider overflow-hidden shrink-0 flex items-center justify-center cursor-pointer hover:opacity-90 transition">
+          <img id="recipeModalThumb" alt="缩略图" class="hidden w-full h-full object-cover" />
+          <span id="recipeModalThumbEmpty" class="text-[10px] ui-text-muted text-center px-1 leading-tight">点此<br>选图</span>
+        </div>
+        <div class="flex-1 min-w-0 flex flex-col gap-1.5">
+          <label for="recipeModalName" class="block text-[11px] ui-text-secondary">起个名字</label>
+          <input id="recipeModalName" type="text" class="ui-input w-full px-2.5 py-1.5 text-xs" placeholder="例如：雨夜落地窗 / 回眸微光" />
+          <div class="flex items-center gap-2 flex-wrap pt-0.5">
+            <label for="recipeModalFileInput" class="ui-btn px-2.5 py-1 rounded-md text-[11px] font-medium cursor-pointer inline-flex items-center gap-1">
+              <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+              <span>从相册选图</span>
+            </label>
+            <input id="recipeModalFileInput" type="file" accept="image/*" class="hidden" />
+            <span id="recipeModalHint" class="text-[10px] ui-text-muted">自动压成 480px WebP</span>
+          </div>
+        </div>
+      </div>
+      <div>
+        <label for="recipeModalScene" class="block text-[11px] ui-text-secondary mb-1">画面 / 正向提示词（不含画师串）</label>
+        <textarea id="recipeModalScene" rows="4" class="ui-input w-full px-2.5 py-2 text-xs leading-relaxed resize-y" placeholder="场景、构图、动作、光影..."></textarea>
+      </div>
+      <div>
+        <label for="recipeModalUc" class="block text-[11px] ui-text-secondary mb-1">负向提示词（可选，留空则插入时不改动生图区）</label>
+        <textarea id="recipeModalUc" rows="2" class="ui-input w-full px-2.5 py-2 text-xs leading-relaxed resize-y" placeholder="不想出现的元素..."></textarea>
+      </div>
+      <div class="flex flex-col gap-1.5">
+        <div class="flex items-center justify-between gap-2">
+          <label class="block text-[11px] ui-text-secondary">标签分组（可多选）</label>
+          <span class="text-[10px] ui-text-muted">点标签勾选 / 取消</span>
+        </div>
+        <div id="recipeModalTagList" class="flex flex-wrap items-center gap-1.5 min-h-[26px]"></div>
+        <div class="flex items-center gap-1.5 pt-0.5">
+          <input id="recipeModalNewTagInput" type="text" maxlength="20" class="ui-input flex-1 px-2.5 py-1 text-[11px]" placeholder="输入新标签名（如 双人 / NSFW）" />
+          <button id="btnRecipeModalAddTag" type="button" class="ui-btn px-2.5 py-1 rounded-md text-[11px] font-medium">+ 新建并勾选</button>
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-1">
+        <button id="btnCancelRecipeModal" type="button" class="ui-btn px-3 py-1.5 rounded-lg text-xs">取消</button>
+        <button id="btnConfirmSaveRecipe" type="button" class="ui-btn-primary px-4 py-1.5 rounded-lg text-xs font-medium">保存提示词</button>
+      </div>
     </div>
   </div>
 
@@ -5495,7 +5594,11 @@
         editingCharAvatar: '',
         editingArtistThumb: '',
         lastParsedMeta: null,
-        galleryItems: [], // persisted in IndexedDB: [{ id, name, dataUrl, model, seed, prompt, createdAt, sizeBytes }]
+        galleryTab: 'all', // 'all' | 'recipes'
+        galleryItems: [], // persisted in IndexedDB: [{ id, name, dataUrl, model, seed, prompt, recipe, slimmed, createdAt, sizeBytes }]
+        recipeItems: [],  // persisted in IndexedDB store 'recipes'
+        recipeTags: [],   // persisted in localStorage: user custom tags
+        activeRecipeTag: 'ALL',
         gallerySelectedIds: new Set(),
         pickerMulti: false,
         pickerSelectedIds: new Set(),
@@ -5505,17 +5608,21 @@
       // ---- IndexedDB Persistent Gallery Storage ----
       const IDB_NAME = 'NAI_Private_Studio_Gallery_DB';
       const IDB_STORE = 'images';
+      const IDB_RECIPE_STORE = 'recipes';
       let idbPromise = null;
 
       function openGalleryDB() {
         if (idbPromise) return idbPromise;
         idbPromise = new Promise((resolve) => {
           try {
-            const req = indexedDB.open(IDB_NAME, 1);
+            const req = indexedDB.open(IDB_NAME, 2);
             req.onupgradeneeded = (e) => {
               const db = e.target.result;
               if (!db.objectStoreNames.contains(IDB_STORE)) {
                 db.createObjectStore(IDB_STORE, { keyPath: 'id' });
+              }
+              if (!db.objectStoreNames.contains(IDB_RECIPE_STORE)) {
+                db.createObjectStore(IDB_RECIPE_STORE, { keyPath: 'id' });
               }
             };
             req.onsuccess = (e) => resolve(e.target.result);
@@ -5523,6 +5630,64 @@
           } catch (e) { resolve(null); }
         });
         return idbPromise;
+      }
+
+      async function idbLoadRecipes() {
+        const db = await openGalleryDB();
+        if (!db || !db.objectStoreNames.contains(IDB_RECIPE_STORE)) return [];
+        return new Promise((resolve) => {
+          const tx = db.transaction(IDB_RECIPE_STORE, 'readonly');
+          const req = tx.objectStore(IDB_RECIPE_STORE).getAll();
+          req.onsuccess = () => resolve((req.result || []).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)));
+          req.onerror = () => resolve([]);
+        });
+      }
+
+      async function idbPutRecipe(item) {
+        const db = await openGalleryDB();
+        if (!db || !db.objectStoreNames.contains(IDB_RECIPE_STORE)) return;
+        return new Promise((resolve) => {
+          const tx = db.transaction(IDB_RECIPE_STORE, 'readwrite');
+          tx.objectStore(IDB_RECIPE_STORE).put(item);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => resolve();
+        });
+      }
+
+      async function idbDeleteRecipe(id) {
+        const db = await openGalleryDB();
+        if (!db || !db.objectStoreNames.contains(IDB_RECIPE_STORE)) return;
+        return new Promise((resolve) => {
+          const tx = db.transaction(IDB_RECIPE_STORE, 'readwrite');
+          tx.objectStore(IDB_RECIPE_STORE).delete(id);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => resolve();
+        });
+      }
+
+      function compressDataUrlToWebP(dataUrl, maxEdge = 480, quality = 0.78) {
+        return new Promise((resolve) => {
+          const im = new Image();
+          im.onload = () => {
+            const w = im.naturalWidth || im.width;
+            const h = im.naturalHeight || im.height;
+            const scale = Math.min(1, maxEdge / Math.max(w, h));
+            const tw = Math.max(1, Math.round(w * scale));
+            const th = Math.max(1, Math.round(h * scale));
+            const c = document.createElement('canvas');
+            c.width = tw; c.height = th;
+            const ctx = c.getContext('2d');
+            ctx.drawImage(im, 0, 0, tw, th);
+            let out = '';
+            try { out = c.toDataURL('image/webp', quality); } catch (_) {}
+            if (!out || !out.startsWith('data:image/webp')) {
+              out = c.toDataURL('image/jpeg', 0.76);
+            }
+            resolve(out);
+          };
+          im.onerror = () => resolve(dataUrl);
+          im.src = dataUrl;
+        });
       }
 
       async function idbLoadAll() {
@@ -5570,6 +5735,8 @@
           model: record.model || '本地导入',
           seed: record.seed ?? '',
           prompt: record.prompt || '',
+          recipe: record.recipe || null,
+          slimmed: !!record.slimmed,
           createdAt: record.createdAt || Date.now(),
           sizeBytes: record.sizeBytes || Math.round((record.dataUrl?.length || 0) * 0.75)
         };
@@ -5599,6 +5766,7 @@
           if (Array.isArray(saved.activeCharIds)) studioState.activeCharIds = saved.activeCharIds;
           if (saved.charCoords) studioState.charCoords = saved.charCoords;
           if (Array.isArray(saved.vibeGroups)) studioState.vibeGroups = saved.vibeGroups;
+          if (Array.isArray(saved.recipeTags)) studioState.recipeTags = saved.recipeTags.filter(t => typeof t === 'string' && t.trim());
           if (saved.draft) {
             const d = saved.draft;
             if (d.model && $('studioModel')) $('studioModel').value = d.model;
@@ -5632,6 +5800,7 @@
             activeCharIds: studioState.activeCharIds,
             charCoords: studioState.charCoords,
             vibeGroups: studioState.vibeGroups,
+            recipeTags: studioState.recipeTags,
             draft: {
               model: $('studioModel').value,
               customModel: $('studioCustomModel').value,
@@ -5909,18 +6078,36 @@
 
             // Check if V5 Opus usage percentage or extra usage is present
             const v5Usage = data.perks?.v5Usage ?? data.usage?.percent ?? data.v5_usage_percent;
+            const curW = Math.max(64, Number($('studioWidth').value) || 832);
+            const curH = Math.max(64, Number($('studioHeight').value) || 1216);
+            const curSteps = isV5Medium(getEffectiveModel()) ? 14 : (Number($('studioSteps').value) || 28);
+            const v5PerPct = 17.3 * (23 / Math.max(1, curSteps)) * (1048576 / Math.max(64 * 64, curW * curH));
+            let v5EstCount = null;
             if (typeof v5Usage === 'number') {
-              lines.push(`V5 周期额度剩余：${v5Usage}%`);
+              v5EstCount = Math.max(0, Math.floor(v5Usage * v5PerPct));
+              lines.push(`V5 周期额度剩余：${v5Usage}%（按当前参数约可生 ${v5EstCount} 张）`);
             }
 
-            if (data.tier === 3 && est.isOpusFreeBand) {
+            if (v5EstCount !== null && data.tier === 3) {
+              const combined = v5EstCount + estPaidCount;
+              lines.push(`Anlas 约可生成：${estPaidCount} 张（按当前参数约 ${est.perImg} Anlas/张）`);
+              lines.push(`合计预计可生图：约 ${combined} 张（周期 ${v5EstCount} + Anlas ${estPaidCount}）`);
+              if (pill) {
+                pill.textContent = `约 ${combined} 张 · Anlas ${totalAnlas}`;
+                pill.classList.remove('hidden');
+              }
+            } else if (data.tier === 3 && est.isOpusFreeBand) {
               lines.push(`预计可生图：V4.5 标准尺寸不限次；V5 按周期额度扣减；纯用 Anlas 约可生成 ${estPaidCount} 张（按当前尺寸约 ${est.perImg} Anlas/张）`);
+              if (pill) {
+                pill.textContent = `Anlas ${totalAnlas} · 约 ${estPaidCount} 张`;
+                pill.classList.remove('hidden');
+              }
             } else {
               lines.push(`预计还可生成：约 ${estPaidCount} 张（按当前参数估算约 ${est.perImg} Anlas/张）`);
-            }
-            if (pill) {
-              pill.textContent = `Anlas ${totalAnlas} · 约 ${estPaidCount} 张`;
-              pill.classList.remove('hidden');
+              if (pill) {
+                pill.textContent = `Anlas ${totalAnlas} · 约 ${estPaidCount} 张`;
+                pill.classList.remove('hidden');
+              }
             }
           } else if (data && typeof data === 'object') {
             // Generic third-party relay quota fields detection
@@ -6824,68 +7011,142 @@
 
       const COPY_SVG_ICON = '<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
 
-      async function inspectPngAndShowModal(blobOrFile) {
-        const meta = await parsePngMetadata(blobOrFile);
-        studioState.lastParsedMeta = meta;
+      function matchArtistPresetsInPrompt(promptText) {
+        const matched = [];
+        let remaining = String(promptText || '');
+        const cleanCommas = (s) => s.replace(/,\s*,+/g, ', ').replace(/^\s*,\s*|\s*,\s*$/g, '').trim();
+        // Match longest preset tags first so overlapping subsets stay clean
+        const candidates = [...studioState.artistPresets]
+          .filter(p => (p.tags || '').trim().length >= 4)
+          .sort((a, b) => (b.tags || '').length - (a.tags || '').length);
+        for (const p of candidates) {
+          const tag = p.tags.trim().replace(/,\s*$/, '');
+          const idx = remaining.toLowerCase().indexOf(tag.toLowerCase());
+          if (idx >= 0) {
+            matched.push({ name: p.name, tags: tag });
+            remaining = cleanCommas(remaining.slice(0, idx) + remaining.slice(idx + tag.length));
+          }
+        }
+        return { matched, remaining: cleanCommas(remaining) };
+      }
+
+      function renderMetaPromptCard(container, title, text, copyLabel) {
+        const card = document.createElement('div');
+        card.className = 'ui-subcard p-3 flex flex-col gap-2';
+        const head = document.createElement('div');
+        head.className = 'flex items-center justify-between gap-2';
+        const lbl = document.createElement('span');
+        lbl.className = 'font-semibold ui-text-primary text-[11px]';
+        lbl.textContent = title;
+        const copyBtn = document.createElement('button');
+        copyBtn.type = 'button';
+        copyBtn.className = 'ui-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-medium shrink-0';
+        copyBtn.innerHTML = `${COPY_SVG_ICON}<span>复制</span>`;
+        copyBtn.onclick = () => copyTextSafe(text, copyLabel);
+        head.appendChild(lbl);
+        head.appendChild(copyBtn);
+
+        const content = document.createElement('div');
+        content.className = 'whitespace-pre-wrap break-words select-text leading-relaxed text-xs ui-text-secondary max-h-40 overflow-y-auto custom-scroll';
+        content.textContent = text;
+        card.appendChild(head);
+        card.appendChild(content);
+        container.appendChild(card);
+      }
+
+      async function inspectPngAndShowModal(blobOrFile, savedRecipe = null) {
+        const meta = blobOrFile ? await parsePngMetadata(blobOrFile).catch(() => null) : null;
+        studioState.lastParsedMeta = meta || (savedRecipe ? {
+          raw: { Source: savedRecipe.model || '' },
+          comment: {
+            prompt: [savedRecipe.artistTags, savedRecipe.scenePrompt].filter(Boolean).join(', '),
+            uc: savedRecipe.uc || '',
+            steps: savedRecipe.steps,
+            scale: savedRecipe.scale,
+            sampler: savedRecipe.sampler,
+            seed: savedRecipe.seed,
+            width: savedRecipe.width,
+            height: savedRecipe.height
+          }
+        } : null);
+
         const body = $('metaResultBody');
         body.innerHTML = '';
-        if (!meta) {
+
+        if (!meta && !savedRecipe) {
           body.innerHTML = '<div class="ui-subcard p-3">未检测到明文 PNG 元数据（可能已被护图工坊抹除，或并非原始 PNG）。</div>';
           $('btnApplyMetaParams').classList.add('hidden');
+          $('metaModal').classList.remove('hidden');
+          return;
+        }
+
+        const c = (meta && meta.comment) || {};
+        const infoLines = [];
+        const srcModel = (meta && meta.raw.Source) || (savedRecipe && savedRecipe.model);
+        if (srcModel) infoLines.push(`模型 / Source：${srcModel}`);
+        if (meta && meta.raw.Software) infoLines.push(`软件：${meta.raw.Software}`);
+        const steps = c.steps ?? (savedRecipe && savedRecipe.steps);
+        const scale = c.scale ?? (savedRecipe && savedRecipe.scale);
+        const sampler = c.sampler ?? (savedRecipe && savedRecipe.sampler);
+        if (steps) infoLines.push(`步数 Steps：${steps}  |  CFG：${scale ?? '-'}  |  采样器：${sampler || '-'}`);
+        const seed = c.seed ?? (savedRecipe && savedRecipe.seed);
+        if (seed != null && seed !== '') infoLines.push(`Seed：${seed}`);
+        if (c.skip_cfg_above_sigma != null) infoLines.push(`Variety+ (skip_cfg_above_sigma)：${c.skip_cfg_above_sigma}`);
+
+        if (infoLines.length) {
+          const infoCard = document.createElement('div');
+          infoCard.className = 'ui-subcard p-3 whitespace-pre-wrap break-words leading-relaxed';
+          infoCard.textContent = infoLines.join('\n');
+          body.appendChild(infoCard);
+        }
+
+        // Priority 1: exact recipe saved at generation time (or user-saved recipe)
+        if (savedRecipe && (savedRecipe.artistTags || savedRecipe.scenePrompt || savedRecipe.uc)) {
+          if (savedRecipe.artistTags) {
+            const label = savedRecipe.artistNames && savedRecipe.artistNames.length
+              ? `画师串 · ${savedRecipe.artistNames.join(' + ')}`
+              : '画师串';
+            renderMetaPromptCard(body, label, savedRecipe.artistTags, '画师串');
+          }
+          if (savedRecipe.scenePrompt) {
+            renderMetaPromptCard(body, '画面 / 正向提示词', savedRecipe.scenePrompt, '正向提示词');
+          }
+          if (savedRecipe.charPrompts && savedRecipe.charPrompts.length) {
+            renderMetaPromptCard(body, '角色词', savedRecipe.charPrompts.join('\n'), '角色词');
+          }
+          if (savedRecipe.uc) {
+            renderMetaPromptCard(body, '负向提示词', savedRecipe.uc, '负向提示词');
+          }
         } else {
-          const c = meta.comment || {};
-          const infoLines = [];
-          if (meta.raw.Source) infoLines.push(`模型 / Source：${meta.raw.Source}`);
-          if (meta.raw.Software) infoLines.push(`软件：${meta.raw.Software}`);
-          if (c.steps) infoLines.push(`步数 Steps：${c.steps}  |  CFG：${c.scale}  |  采样器：${c.sampler}`);
-          if (c.seed != null) infoLines.push(`Seed：${c.seed}`);
-          if (c.skip_cfg_above_sigma != null) infoLines.push(`Variety+ (skip_cfg_above_sigma)：${c.skip_cfg_above_sigma}`);
-
-          if (infoLines.length) {
-            const infoCard = document.createElement('div');
-            infoCard.className = 'ui-subcard p-3 whitespace-pre-wrap break-words leading-relaxed';
-            infoCard.textContent = infoLines.join('\n');
-            body.appendChild(infoCard);
+          // Priority 2: auto-split matched artist presets from PNG metadata
+          if (c.prompt) {
+            const split = matchArtistPresetsInPrompt(c.prompt);
+            if (split.matched.length) {
+              split.matched.forEach(m => {
+                renderMetaPromptCard(body, `画师串 · ${m.name}`, m.tags, `画师串（${m.name}）`);
+              });
+              if (split.remaining) {
+                renderMetaPromptCard(body, '画面 / 正向提示词（已拆分）', split.remaining, '正向提示词');
+              }
+            } else {
+              renderMetaPromptCard(body, '正向提示词', c.prompt, '正向提示词');
+            }
           }
-
-          const addPromptCard = (title, text, copyLabel) => {
-            const card = document.createElement('div');
-            card.className = 'ui-subcard p-3 flex flex-col gap-2';
-            const head = document.createElement('div');
-            head.className = 'flex items-center justify-between gap-2';
-            const lbl = document.createElement('span');
-            lbl.className = 'font-semibold ui-text-primary text-[11px]';
-            lbl.textContent = title;
-            const copyBtn = document.createElement('button');
-            copyBtn.type = 'button';
-            copyBtn.className = 'ui-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-medium shrink-0';
-            copyBtn.innerHTML = `${COPY_SVG_ICON}<span>复制</span>`;
-            copyBtn.onclick = () => copyTextSafe(text, copyLabel);
-            head.appendChild(lbl);
-            head.appendChild(copyBtn);
-
-            const content = document.createElement('div');
-            content.className = 'whitespace-pre-wrap break-words select-text leading-relaxed text-xs ui-text-secondary max-h-40 overflow-y-auto custom-scroll';
-            content.textContent = text;
-            card.appendChild(head);
-            card.appendChild(content);
-            body.appendChild(card);
-          };
-
-          if (c.prompt) addPromptCard('正向提示词', c.prompt, '正向提示词');
-          if (c.uc) addPromptCard('负向提示词', c.uc, '负向提示词');
-          if (!c.prompt && meta.raw.Description) {
-            addPromptCard('Description', meta.raw.Description, '描述文本');
+          if (c.uc) {
+            renderMetaPromptCard(body, '负向提示词', c.uc, '负向提示词');
           }
-          if (!infoLines.length && !c.prompt && !c.uc && !meta.raw.Description) {
+          if (!c.prompt && meta && meta.raw.Description) {
+            renderMetaPromptCard(body, 'Description', meta.raw.Description, '描述文本');
+          }
+          if (!infoLines.length && !c.prompt && !c.uc && meta && !meta.raw.Description) {
             const rawCard = document.createElement('div');
             rawCard.className = 'ui-subcard p-3 whitespace-pre-wrap break-all';
             rawCard.textContent = JSON.stringify(meta.raw, null, 2);
             body.appendChild(rawCard);
           }
-
-          $('btnApplyMetaParams').classList.toggle('hidden', !c.prompt);
         }
+
+        $('btnApplyMetaParams').classList.toggle('hidden', !((c && c.prompt) || (savedRecipe && (savedRecipe.scenePrompt || savedRecipe.artistTags))));
         $('metaModal').classList.remove('hidden');
       }
 
@@ -7291,6 +7552,30 @@
               r.readAsDataURL(imgBlob);
             });
 
+            const activeArtistsNow = studioState.activeArtistIds
+              .map(aid => studioState.artistPresets.find(a => a.id === aid))
+              .filter(Boolean);
+            const activeCharsNow = studioState.activeCharIds
+              .map(cid => studioState.charCards.find(c => c.id === cid))
+              .filter(Boolean);
+            const genRecipe = {
+              artistNames: activeArtistsNow.map(a => a.name),
+              artistTags: activeArtistsNow.map(a => (a.tags || '').trim()).filter(Boolean).join(', '),
+              scenePrompt: $('studioPrompt').value.trim(),
+              charNames: activeCharsNow.map(c => c.name),
+              charPrompts: activeCharsNow.map(c => `${c.name}: ${c.prompt}`),
+              uc: [
+                ...activeArtistsNow.map(a => (a.uc || '').trim()).filter(Boolean),
+                $('studioUc').value.trim()
+              ].filter(Boolean).join(', '),
+              model: getEffectiveModel(),
+              steps: isV5Medium(getEffectiveModel()) ? 14 : (Number($('studioSteps').value) || 28),
+              scale: Number($('studioScale').value) || 5.5,
+              sampler: isV5Medium(getEffectiveModel()) ? 'k_euler_ancestral' : $('studioSampler').value,
+              seed: curSeed,
+              width: Number($('studioWidth').value) || 832,
+              height: Number($('studioHeight').value) || 1216
+            };
             const item = {
               id: 'hist_' + Date.now() + '_' + i,
               name: `NAI_${getEffectiveModel().replace('nai-diffusion-', '')}_${curSeed}.png`,
@@ -7298,7 +7583,8 @@
               blob: imgBlob,
               model: getEffectiveModel(),
               seed: curSeed,
-              prompt: $('studioPrompt').value.trim()
+              prompt: $('studioPrompt').value.trim(),
+              recipe: genRecipe
             };
             studioState.history.unshift(item);
             studioState.currentHistoryId = item.id;
@@ -7311,6 +7597,7 @@
               model: item.model,
               seed: item.seed,
               prompt: item.prompt,
+              recipe: genRecipe,
               sizeBytes: imgBlob.size || 0
             });
 
@@ -7473,6 +7760,285 @@
 
 
       // ---- Persistent Gallery UI & Reusable Picker Modal ----
+      async function updateStorageDashboard() {
+        try {
+          let lsBytes = 0;
+          for (let i = 0; i < localStorage.length; i++) {
+            const k = localStorage.key(i) || '';
+            lsBytes += (k.length + (localStorage.getItem(k) || '').length) * 2;
+          }
+          const lsMB = lsBytes / (1024 * 1024);
+          const lsPct = Math.min(100, Math.round((lsMB / 5) * 100));
+          if ($('storageLocalLabel')) {
+            $('storageLocalLabel').textContent = `${lsMB.toFixed(2)} / 5.0 MB (${lsPct}%)`;
+          }
+          if ($('storageWarnPill')) {
+            $('storageWarnPill').classList.toggle('hidden', lsPct < 70);
+          }
+        } catch (_) {}
+
+        try {
+          const galBytes = studioState.galleryItems.reduce((s, x) => s + (x.sizeBytes || 0), 0)
+            + studioState.recipeItems.reduce((s, x) => s + (x.sizeBytes || 0), 0);
+          const galMB = galBytes / (1024 * 1024);
+          if (navigator.storage && navigator.storage.estimate) {
+            const est = await navigator.storage.estimate();
+            const quotaGB = (est.quota || 0) / (1024 * 1024 * 1024);
+            if ($('storageIdbLabel')) {
+              $('storageIdbLabel').textContent = quotaGB > 0.1
+                ? `${galMB.toFixed(1)} MB / 配额 ${quotaGB.toFixed(1)} GB`
+                : `${galMB.toFixed(1)} MB`;
+            }
+          } else if ($('storageIdbLabel')) {
+            $('storageIdbLabel').textContent = `${galMB.toFixed(1)} MB`;
+          }
+        } catch (_) {}
+      }
+
+      function applyRecipeToStudio(rec) {
+        if (!rec) return;
+        const scene = (rec.scenePrompt || '').trim();
+        if (scene) $('studioPrompt').value = scene;
+        const uc = (rec.uc || '').trim();
+        if (uc) $('studioUc').value = uc;
+        saveStudioStorage();
+        switchWorkspace('studio');
+        showToast(uc ? '已插入画面提示词与负向词' : '已插入画面提示词');
+      }
+
+      function addRecipeGlobalTag(rawName) {
+        const name = String(rawName || '').trim().slice(0, 20);
+        if (!name || name.toUpperCase() === 'ALL') return '';
+        if (!studioState.recipeTags.includes(name)) {
+          studioState.recipeTags.push(name);
+          saveStudioStorage();
+        }
+        return name;
+      }
+
+      async function deleteRecipeGlobalTag(tagName) {
+        studioState.recipeTags = studioState.recipeTags.filter(t => t !== tagName);
+        if (studioState.activeRecipeTag === tagName) studioState.activeRecipeTag = 'ALL';
+        for (const rec of studioState.recipeItems) {
+          if (Array.isArray(rec.tags) && rec.tags.includes(tagName)) {
+            rec.tags = rec.tags.filter(t => t !== tagName);
+            await idbPutRecipe(rec);
+          }
+        }
+        saveStudioStorage();
+        renderRecipeGrid();
+        showToast(`已删除标签「${tagName}」`);
+      }
+
+      function renderRecipeTagFilterBar() {
+        const bar = $('recipeTagFilterBar');
+        if (!bar) return;
+        bar.innerHTML = '';
+        const items = studioState.recipeItems;
+
+        // "All" pill
+        const allBtn = document.createElement('button');
+        allBtn.type = 'button';
+        const isAll = studioState.activeRecipeTag === 'ALL';
+        allBtn.className = `whitespace-nowrap shrink-0 px-2.5 py-1 rounded-full text-[11px] font-medium transition border ${isAll ? 'bg-zinc-900 text-white border-zinc-900 dark:bg-zinc-100 dark:text-zinc-900 dark:border-zinc-100' : 'ui-btn border-transparent'}`;
+        allBtn.textContent = `All (${items.length})`;
+        allBtn.onclick = () => {
+          studioState.activeRecipeTag = 'ALL';
+          renderRecipeGrid();
+        };
+        bar.appendChild(allBtn);
+
+        studioState.recipeTags.forEach(tag => {
+          const count = items.filter(r => Array.isArray(r.tags) && r.tags.includes(tag)).length;
+          const active = studioState.activeRecipeTag === tag;
+          const wrap = document.createElement('span');
+          wrap.className = `whitespace-nowrap shrink-0 inline-flex items-center rounded-full text-[11px] font-medium transition border ${active ? 'bg-zinc-900 text-white border-zinc-900 dark:bg-zinc-100 dark:text-zinc-900 dark:border-zinc-100' : 'ui-btn border-transparent'}`;
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'pl-2.5 pr-1 py-1 rounded-l-full';
+          btn.textContent = `${tag} (${count})`;
+          btn.onclick = () => {
+            studioState.activeRecipeTag = tag;
+            renderRecipeGrid();
+          };
+
+          const rm = document.createElement('button');
+          rm.type = 'button';
+          rm.className = 'pl-0.5 pr-2 py-1 rounded-r-full opacity-60 hover:opacity-100 text-[10px] leading-none';
+          rm.title = `删除标签「${tag}」`;
+          rm.textContent = '×';
+          rm.onclick = (e) => {
+            e.stopPropagation();
+            deleteRecipeGlobalTag(tag);
+          };
+
+          wrap.appendChild(btn);
+          wrap.appendChild(rm);
+          bar.appendChild(wrap);
+        });
+      }
+
+      if ($('btnRecipeAddTag') && $('recipeNewTagInput')) {
+        const submitNewGlobalTag = () => {
+          const val = addRecipeGlobalTag($('recipeNewTagInput').value);
+          if (!val) { showToast('请输入有效的标签名'); return; }
+          $('recipeNewTagInput').value = '';
+          renderRecipeGrid();
+          showToast(`已添加标签「${val}」`);
+        };
+        $('btnRecipeAddTag').onclick = submitNewGlobalTag;
+        $('recipeNewTagInput').addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') { e.preventDefault(); submitNewGlobalTag(); }
+        });
+      }
+
+      function renderRecipeModalTagList() {
+        const box = $('recipeModalTagList');
+        if (!box || !editingRecipeDraft) return;
+        const selected = editingRecipeDraft.tags || (editingRecipeDraft.tags = []);
+        box.innerHTML = '';
+        if (!studioState.recipeTags.length) {
+          box.innerHTML = '<span class="text-[10px] ui-text-muted">还没有标签，在下面输入一个新建吧。</span>';
+          return;
+        }
+        studioState.recipeTags.forEach(tag => {
+          const active = selected.includes(tag);
+          const chip = document.createElement('button');
+          chip.type = 'button';
+          chip.className = `px-2.5 py-1 rounded-full text-[11px] font-medium transition border ${active ? 'bg-zinc-900 text-white border-zinc-900 dark:bg-zinc-100 dark:text-zinc-900 dark:border-zinc-100' : 'ui-btn border-transparent'}`;
+          chip.textContent = active ? `${tag} ✓` : tag;
+          chip.onclick = () => {
+            const i = selected.indexOf(tag);
+            if (i >= 0) selected.splice(i, 1);
+            else selected.push(tag);
+            renderRecipeModalTagList();
+          };
+          box.appendChild(chip);
+        });
+      }
+
+      function renderRecipeGrid() {
+        const grid = $('recipeGrid');
+        if (!grid) return;
+        const allItems = studioState.recipeItems;
+        if ($('libCountRecipe')) $('libCountRecipe').textContent = String(allItems.length);
+        if (studioState.activeRecipeTag !== 'ALL' && !studioState.recipeTags.includes(studioState.activeRecipeTag)) {
+          studioState.activeRecipeTag = 'ALL';
+        }
+        renderRecipeTagFilterBar();
+
+        const items = studioState.activeRecipeTag === 'ALL'
+          ? allItems
+          : allItems.filter(r => Array.isArray(r.tags) && r.tags.includes(studioState.activeRecipeTag));
+
+        grid.innerHTML = '';
+        if (!allItems.length) {
+          grid.innerHTML = '<div class="col-span-full ui-panel p-8 text-center text-xs ui-text-muted">还没有保存画面提示词～点右上角「+ 手动新建提示词」，或者去「图库」点开任意一张图再点「存提示词」。</div>';
+          return;
+        }
+        if (!items.length) {
+          grid.innerHTML = `<div class="col-span-full ui-panel p-8 text-center text-xs ui-text-muted">「${studioState.activeRecipeTag}」标签下还没有提示词～编辑任意提示词即可勾选打标。</div>`;
+          return;
+        }
+        items.forEach((rec) => {
+          const origIdx = allItems.indexOf(rec);
+          const card = document.createElement('div');
+          card.className = 'ui-panel overflow-hidden flex flex-col';
+
+          const media = document.createElement('div');
+          media.className = 'relative aspect-[3/4] checkerboard overflow-hidden cursor-pointer flex items-center justify-center';
+          if (rec.thumb) {
+            const im = document.createElement('img');
+            im.src = rec.thumb;
+            im.loading = 'lazy';
+            im.className = 'w-full h-full object-cover';
+            media.appendChild(im);
+          } else {
+            media.innerHTML = '<span class="text-[11px] ui-text-muted">纯文字提示词</span>';
+          }
+          if ((rec.uc || '').trim()) {
+            const b = document.createElement('span');
+            b.className = 'absolute top-2 left-2 px-1.5 py-0.5 rounded text-[9px] font-medium bg-black/55 text-white';
+            b.textContent = '含负向';
+            media.appendChild(b);
+          }
+          media.onclick = () => openGalleryLightbox(origIdx >= 0 ? origIdx : 0, 'recipes');
+
+          const body = document.createElement('div');
+          body.className = 'p-2 flex flex-col gap-1.5 flex-1';
+          const title = document.createElement('div');
+          title.className = 'text-xs font-semibold ui-text-primary truncate';
+          title.textContent = rec.name || '未命名提示词';
+          const snp = document.createElement('div');
+          snp.className = 'text-[10px] ui-text-muted line-clamp-2 leading-snug min-h-[26px]';
+          snp.textContent = rec.scenePrompt || '无描述';
+
+          const tagRow = document.createElement('div');
+          tagRow.className = 'flex flex-wrap items-center gap-1 min-h-[16px]';
+          const recTags = Array.isArray(rec.tags) ? rec.tags : [];
+          recTags.forEach(tag => {
+            const pill = document.createElement('span');
+            pill.className = 'inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[9px] font-medium ui-badge-neutral';
+            const lbl = document.createElement('span');
+            lbl.className = 'cursor-pointer';
+            lbl.textContent = tag;
+            lbl.onclick = () => {
+              studioState.activeRecipeTag = tag;
+              renderRecipeGrid();
+            };
+            const rm = document.createElement('button');
+            rm.type = 'button';
+            rm.className = 'opacity-60 hover:opacity-100 leading-none pl-0.5';
+            rm.title = `移除标签「${tag}」`;
+            rm.textContent = '×';
+            rm.onclick = async () => {
+              rec.tags = rec.tags.filter(t => t !== tag);
+              await idbPutRecipe(rec);
+              renderRecipeGrid();
+            };
+            pill.appendChild(lbl);
+            pill.appendChild(rm);
+            tagRow.appendChild(pill);
+          });
+
+          const btns = document.createElement('div');
+          btns.className = 'flex items-center gap-1 pt-0.5 mt-auto';
+          const useBtn = document.createElement('button');
+          useBtn.type = 'button';
+          useBtn.className = 'ui-btn-primary flex-1 py-1 rounded text-[10px] font-medium';
+          useBtn.textContent = '插入生图';
+          useBtn.onclick = () => applyRecipeToStudio(rec);
+          const editBtn = document.createElement('button');
+          editBtn.type = 'button';
+          editBtn.className = 'ui-btn px-2 py-1 rounded text-[10px]';
+          editBtn.textContent = '改';
+          editBtn.onclick = () => openSaveRecipeModal({ existing: rec });
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'ui-btn px-2 py-1 rounded text-[10px] text-red-500';
+          delBtn.textContent = '删';
+          delBtn.onclick = async () => {
+            studioState.recipeItems = studioState.recipeItems.filter(x => x.id !== rec.id);
+            await idbDeleteRecipe(rec.id);
+            renderRecipeGrid();
+            updateStorageDashboard();
+            showToast('已删除画面提示词');
+          };
+          btns.appendChild(useBtn);
+          btns.appendChild(editBtn);
+          btns.appendChild(delBtn);
+
+          body.appendChild(title);
+          body.appendChild(snp);
+          if (recTags.length) body.appendChild(tagRow);
+          body.appendChild(btns);
+          card.appendChild(media);
+          card.appendChild(body);
+          grid.appendChild(card);
+        });
+      }
+
       function renderGalleryPage() {
         const items = studioState.galleryItems;
         const badge = $('headerGalleryCount');
@@ -7481,6 +8047,8 @@
         const totalMB = items.reduce((s, x) => s + (x.sizeBytes || 0), 0) / (1024 * 1024);
         $('gallerySizeBadge').textContent = `${totalMB.toFixed(1)} MB`;
         $('gallerySelCount').textContent = String(studioState.gallerySelectedIds.size);
+        if ($('libCountRecipe')) $('libCountRecipe').textContent = String(studioState.recipeItems.length);
+        updateStorageDashboard();
 
         const grid = $('galleryGrid');
         grid.innerHTML = '';
@@ -7517,9 +8085,15 @@
             renderGalleryPage();
           };
           mediaWrap.appendChild(chkBtn);
+          if (item.slimmed) {
+            const sb = document.createElement('span');
+            sb.className = 'absolute bottom-1.5 left-1.5 px-1.5 py-0.5 rounded text-[9px] font-medium bg-black/55 text-white';
+            sb.textContent = '已瘦身';
+            mediaWrap.appendChild(sb);
+          }
 
           // Tapping image opens fullscreen lightbox viewer with left/right swipe
-          mediaWrap.onclick = () => openGalleryLightbox(idx);
+          mediaWrap.onclick = () => openGalleryLightbox(idx, 'all');
 
           const foot = document.createElement('div');
           foot.className = 'p-2 flex flex-col gap-1.5';
@@ -7573,32 +8147,49 @@
 
       // ---- Fullscreen Gallery Lightbox Viewer (swipe left/right, keyboard, quick actions) ----
       let lbIndex = -1;
+      let lbMode = 'all'; // 'all' | 'recipes'
+
+      function getLbList() {
+        return lbMode === 'recipes' ? studioState.recipeItems : studioState.galleryItems;
+      }
 
       function updateLightboxView() {
-        const items = studioState.galleryItems;
+        const items = getLbList();
         if (!items.length || lbIndex < 0) {
           $('galleryLightboxModal').classList.add('hidden');
           return;
         }
         if (lbIndex >= items.length) lbIndex = items.length - 1;
         const item = items[lbIndex];
+        const isRec = lbMode === 'recipes';
         $('lbCounter').textContent = `${lbIndex + 1} / ${items.length}`;
-        $('lbTitle').textContent = item.name || '图片预览';
-        $('lbSubtitle').textContent = item.seed ? `${item.model} · Seed: ${item.seed}` : (item.model || '');
+        $('lbTitle').textContent = item.name || (isRec ? '画面提示词' : '图片预览');
+        $('lbSubtitle').textContent = isRec
+          ? (item.scenePrompt || '').slice(0, 60)
+          : (item.seed ? `${item.model} · Seed: ${item.seed}` : (item.model || ''));
         const lbImg = $('lbImg');
         lbImg.style.transform = 'translateX(0px)';
-        lbImg.src = item.dataUrl;
-        const isSel = studioState.gallerySelectedIds.has(item.id);
-        $('lbSelLabel').textContent = isSel ? '已勾选' : '勾选';
+        lbImg.src = isRec ? (item.thumb || '') : item.dataUrl;
+        $('btnLbToggleSel').classList.toggle('hidden', isRec);
+        $('btnLbProtect').classList.toggle('hidden', isRec);
+        if ($('btnLbInsertPrompt')) $('btnLbInsertPrompt').classList.toggle('hidden', !isRec);
+        $('btnLbDownload').classList.toggle('hidden', isRec);
+        if ($('lbSaveRecipeLabel')) $('lbSaveRecipeLabel').textContent = isRec ? '编辑词' : '存提示词';
+        if (!isRec) {
+          const isSel = studioState.gallerySelectedIds.has(item.id);
+          $('lbSelLabel').textContent = isSel ? '已勾选' : '勾选';
+        }
         $('btnLbPrev').style.opacity = items.length > 1 ? '1' : '0.35';
         $('btnLbNext').style.opacity = items.length > 1 ? '1' : '0.35';
         $('btnLbPrev').disabled = items.length <= 1;
         $('btnLbNext').disabled = items.length <= 1;
       }
 
-      function openGalleryLightbox(index) {
-        if (!studioState.galleryItems.length) return;
-        lbIndex = Math.max(0, Math.min(studioState.galleryItems.length - 1, index));
+      function openGalleryLightbox(index, mode = 'all') {
+        lbMode = mode;
+        const items = getLbList();
+        if (!items.length) return;
+        lbIndex = Math.max(0, Math.min(items.length - 1, index));
         updateLightboxView();
         $('galleryLightboxModal').classList.remove('hidden');
       }
@@ -7609,7 +8200,7 @@
       }
 
       function stepGalleryLightbox(delta) {
-        const len = studioState.galleryItems.length;
+        const len = getLbList().length;
         if (len <= 1) return;
         lbIndex = (lbIndex + delta + len) % len;
         updateLightboxView();
@@ -7671,20 +8262,212 @@
         updateLightboxView();
         renderGalleryPage();
       };
+      if ($('btnLbInsertPrompt')) {
+        $('btnLbInsertPrompt').onclick = () => {
+          const rec = studioState.recipeItems[lbIndex];
+          if (!rec) return;
+          closeGalleryLightbox();
+          applyRecipeToStudio(rec);
+        };
+      }
       $('btnLbProtect').onclick = () => {
         const item = studioState.galleryItems[lbIndex];
         if (!item) return;
         closeGalleryLightbox();
         sendHistoryItemToProtect(item, true);
       };
+      // ---- Save / Edit Scene Prompt Recipe Modal ----
+      let editingRecipeDraft = null; // { id?, thumbDataUrl, metaFields }
+
+      async function extractRecipeFromGalleryItem(item) {
+        if (item.recipe && (item.recipe.scenePrompt || item.recipe.artistTags || item.recipe.uc)) {
+          return {
+            name: (item.name || '').replace(/\.[^.]+$/, '').slice(0, 24),
+            artistNames: item.recipe.artistNames || [],
+            artistTags: item.recipe.artistTags || '',
+            scenePrompt: item.recipe.scenePrompt || '',
+            uc: item.recipe.uc || '',
+            model: item.recipe.model || item.model || '',
+            steps: item.recipe.steps,
+            scale: item.recipe.scale,
+            sampler: item.recipe.sampler,
+            seed: item.recipe.seed ?? item.seed,
+            width: item.recipe.width,
+            height: item.recipe.height
+          };
+        }
+        try {
+          const blob = await (await fetch(item.dataUrl)).blob();
+          const meta = await parsePngMetadata(blob);
+          const c = (meta && meta.comment) || {};
+          if (c.prompt) {
+            const split = matchArtistPresetsInPrompt(c.prompt);
+            return {
+              name: (item.name || '').replace(/\.[^.]+$/, '').slice(0, 24),
+              artistNames: split.matched.map(m => m.name),
+              artistTags: split.matched.map(m => m.tags).join(', '),
+              scenePrompt: split.remaining || '',
+              uc: c.uc || '',
+              model: (meta && meta.raw.Source) || item.model || '',
+              steps: c.steps,
+              scale: c.scale,
+              sampler: c.sampler,
+              seed: c.seed ?? item.seed,
+              width: c.width,
+              height: c.height
+            };
+          }
+        } catch (_) {}
+        return {
+          name: (item.name || '').replace(/\.[^.]+$/, '').slice(0, 24),
+          artistNames: [],
+          artistTags: '',
+          scenePrompt: item.prompt || '',
+          uc: '',
+          model: item.model || '',
+          seed: item.seed ?? ''
+        };
+      }
+
+      function openSaveRecipeModal({ existing = null, extracted = null, sourceDataUrl = '' }) {
+        const isEdit = !!existing;
+        editingRecipeDraft = {
+          id: isEdit ? existing.id : null,
+          sourceDataUrl: isEdit ? '' : sourceDataUrl,
+          existingThumb: isEdit ? (existing.thumb || '') : '',
+          tags: isEdit && Array.isArray(existing.tags) ? [...existing.tags] : [],
+          meta: isEdit ? existing : (extracted || {})
+        };
+        $('recipeModalTitle').textContent = isEdit ? '编辑画面提示词' : '保存为画面提示词';
+        $('recipeModalName').value = (isEdit ? existing.name : (extracted?.name || '')) || '';
+        $('recipeModalScene').value = (isEdit ? existing.scenePrompt : (extracted?.scenePrompt || '')) || '';
+        $('recipeModalUc').value = (isEdit ? existing.uc : (extracted?.uc || '')) || '';
+        const previewSrc = isEdit ? existing.thumb : sourceDataUrl;
+        if (previewSrc) {
+          $('recipeModalThumb').src = previewSrc;
+          $('recipeModalThumb').classList.remove('hidden');
+          $('recipeModalThumbEmpty').classList.add('hidden');
+        } else {
+          $('recipeModalThumb').classList.add('hidden');
+          $('recipeModalThumbEmpty').classList.remove('hidden');
+        }
+        if ($('recipeModalFileInput')) $('recipeModalFileInput').value = '';
+        if ($('recipeModalNewTagInput')) $('recipeModalNewTagInput').value = '';
+        renderRecipeModalTagList();
+        $('saveRecipeModal').classList.remove('hidden');
+      }
+
+      if ($('recipeModalThumbBox') && $('recipeModalFileInput')) {
+        $('recipeModalThumbBox').onclick = () => $('recipeModalFileInput').click();
+        $('recipeModalThumbBox').onkeydown = (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            $('recipeModalFileInput').click();
+          }
+        };
+        $('recipeModalFileInput').onchange = (e) => {
+          const f = e.target.files && e.target.files[0];
+          if (!f) return;
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            const dataUrl = ev.target.result;
+            if (editingRecipeDraft) editingRecipeDraft.sourceDataUrl = dataUrl;
+            $('recipeModalThumb').src = dataUrl;
+            $('recipeModalThumb').classList.remove('hidden');
+            $('recipeModalThumbEmpty').classList.add('hidden');
+          };
+          reader.readAsDataURL(f);
+        };
+      }
+
+      if ($('btnRecipeModalAddTag') && $('recipeModalNewTagInput')) {
+        const submitModalNewTag = () => {
+          const val = addRecipeGlobalTag($('recipeModalNewTagInput').value);
+          if (!val) { showToast('请输入有效的标签名'); return; }
+          if (editingRecipeDraft) {
+            if (!Array.isArray(editingRecipeDraft.tags)) editingRecipeDraft.tags = [];
+            if (!editingRecipeDraft.tags.includes(val)) editingRecipeDraft.tags.push(val);
+          }
+          $('recipeModalNewTagInput').value = '';
+          renderRecipeModalTagList();
+        };
+        $('btnRecipeModalAddTag').onclick = submitModalNewTag;
+        $('recipeModalNewTagInput').addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') { e.preventDefault(); submitModalNewTag(); }
+        });
+      }
+
+      $('btnCloseRecipeModal').onclick = () => $('saveRecipeModal').classList.add('hidden');
+      $('btnCancelRecipeModal').onclick = () => $('saveRecipeModal').classList.add('hidden');
+      if ($('btnNewManualRecipe')) {
+        $('btnNewManualRecipe').onclick = () => openSaveRecipeModal({ existing: null, extracted: {}, sourceDataUrl: '' });
+      }
+      $('btnConfirmSaveRecipe').onclick = async () => {
+        if (!editingRecipeDraft) return;
+        const name = $('recipeModalName').value.trim() || '未命名提示词';
+        const scenePrompt = $('recipeModalScene').value.trim();
+        const uc = $('recipeModalUc').value.trim();
+        if (!scenePrompt) { showToast('请填写画面 / 正向提示词'); return; }
+        let thumb = editingRecipeDraft.existingThumb || '';
+        if (editingRecipeDraft.sourceDataUrl) {
+          thumb = await compressDataUrlToWebP(editingRecipeDraft.sourceDataUrl, 480, 0.78);
+        }
+        const m = editingRecipeDraft.meta || {};
+        const rec = {
+          id: editingRecipeDraft.id || ('rec_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
+          name,
+          thumb,
+          scenePrompt,
+          artistTags: '',
+          artistNames: [],
+          tags: Array.isArray(editingRecipeDraft.tags) ? [...editingRecipeDraft.tags] : [],
+          uc,
+          model: m.model || '',
+          steps: m.steps,
+          scale: m.scale,
+          sampler: m.sampler,
+          seed: m.seed ?? '',
+          width: m.width,
+          height: m.height,
+          createdAt: editingRecipeDraft.id ? (m.createdAt || Date.now()) : Date.now(),
+          sizeBytes: Math.round((thumb.length || 0) * 0.75) + (scenePrompt.length + uc.length) * 2
+        };
+        await idbPutRecipe(rec);
+        const idx = studioState.recipeItems.findIndex(x => x.id === rec.id);
+        if (idx >= 0) studioState.recipeItems[idx] = rec;
+        else studioState.recipeItems.unshift(rec);
+        $('saveRecipeModal').classList.add('hidden');
+        renderRecipeGrid();
+        updateStorageDashboard();
+        if (lbMode === 'recipes' && lbIndex >= 0) updateLightboxView();
+        showToast(editingRecipeDraft.id ? '已更新画面提示词' : '已保存到「素材库 → 画面提示词」');
+      };
+
+      $('btnLbSaveRecipe').onclick = async () => {
+        if (lbMode === 'recipes') {
+          const rec = studioState.recipeItems[lbIndex];
+          if (rec) openSaveRecipeModal({ existing: rec });
+          return;
+        }
+        const item = studioState.galleryItems[lbIndex];
+        if (!item) return;
+        const extracted = await extractRecipeFromGalleryItem(item);
+        openSaveRecipeModal({ existing: null, extracted, sourceDataUrl: item.dataUrl });
+      };
+
       $('btnLbMeta').onclick = async () => {
+        if (lbMode === 'recipes') {
+          const rec = studioState.recipeItems[lbIndex];
+          if (rec) inspectPngAndShowModal(null, rec);
+          return;
+        }
         const item = studioState.galleryItems[lbIndex];
         if (!item) return;
         try {
           const blob = await (await fetch(item.dataUrl)).blob();
-          inspectPngAndShowModal(blob);
+          inspectPngAndShowModal(blob, item.recipe || null);
         } catch (_) {
-          showToast('读取该图片元数据失败');
+          inspectPngAndShowModal(null, item.recipe || null);
         }
       };
       $('btnLbDownload').onclick = () => {
@@ -7696,6 +8479,18 @@
         a.click();
       };
       $('btnLbDelete').onclick = async () => {
+        if (lbMode === 'recipes') {
+          const rec = studioState.recipeItems[lbIndex];
+          if (!rec) return;
+          studioState.recipeItems = studioState.recipeItems.filter(x => x.id !== rec.id);
+          await idbDeleteRecipe(rec.id);
+          renderRecipeGrid();
+          updateStorageDashboard();
+          showToast('已删除画面提示词');
+          if (!studioState.recipeItems.length) closeGalleryLightbox();
+          else updateLightboxView();
+          return;
+        }
         const item = studioState.galleryItems[lbIndex];
         if (!item) return;
         studioState.galleryItems = studioState.galleryItems.filter(x => x.id !== item.id);
@@ -7706,6 +8501,49 @@
         if (!studioState.galleryItems.length) closeGalleryLightbox();
         else updateLightboxView();
       };
+
+      // Auto-select un-slimmed gallery images older than N days (safe preview before slimming)
+      if ($('gallerySlimDaysSelect')) {
+        $('gallerySlimDaysSelect').onchange = (e) => {
+          const days = Number(e.target.value);
+          e.target.value = '';
+          if (!days) return;
+          const cutoff = Date.now() - days * 86400 * 1000;
+          const matched = studioState.galleryItems.filter(x => !x.slimmed && Number(x.createdAt || 0) > 0 && Number(x.createdAt) < cutoff);
+          studioState.gallerySelectedIds.clear();
+          matched.forEach(x => studioState.gallerySelectedIds.add(x.id));
+          renderGalleryPage();
+          if (!matched.length) {
+            showToast(`没有 ${days} 天前尚未瘦身的图片`);
+            return;
+          }
+          const totalBytes = matched.reduce((sum, x) => sum + (x.sizeBytes || 0), 0);
+          showToast(`已勾选 ${matched.length} 张 ${days} 天前未瘦身图片（约 ${(totalBytes / (1024 * 1024)).toFixed(1)} MB），确认后点「瘦身所选」`);
+        };
+      }
+
+      // Batch Slim Selected Images (extract recipe first -> compress to 480px WebP)
+      if ($('btnGalleryBatchSlim')) {
+        $('btnGalleryBatchSlim').onclick = async () => {
+          const chosen = studioState.galleryItems.filter(x => studioState.gallerySelectedIds.has(x.id) && !x.slimmed);
+          if (!chosen.length) { showToast('请先勾选尚未瘦身的图片'); return; }
+          let savedBytes = 0;
+          for (const item of chosen) {
+            const oldBytes = item.sizeBytes || 0;
+            const extracted = await extractRecipeFromGalleryItem(item);
+            const slimUrl = await compressDataUrlToWebP(item.dataUrl, 480, 0.78);
+            item.recipe = extracted;
+            item.dataUrl = slimUrl;
+            item.slimmed = true;
+            item.sizeBytes = Math.round(slimUrl.length * 0.75);
+            savedBytes += Math.max(0, oldBytes - item.sizeBytes);
+            await idbPutItem(item);
+          }
+          studioState.gallerySelectedIds.clear();
+          renderGalleryPage();
+          showToast(`已瘦身 ${chosen.length} 张图（保留配方），省下 ${(savedBytes / (1024 * 1024)).toFixed(1)} MB`);
+        };
+      }
 
       $('galleryImportInput').onchange = async (e) => {
         const files = Array.from(e.target.files || []);
@@ -7738,7 +8576,7 @@
         renderGalleryPage();
         setTimeout(() => {
           switchWorkspace('protect');
-          showToast(`已送入 ${chosen.length} 张图到护图 / 拼图`);
+          showToast(`已送入 ${chosen.length} 张图到加工`);
         }, 120);
       };
 
@@ -7810,7 +8648,7 @@
       if ($('btnProtectPickFromGallery')) {
         $('btnProtectPickFromGallery').onclick = () => {
           openGalleryPicker({
-            title: '从图库选图进入护图 / 拼图',
+            title: '从图库选图进入加工',
             multi: true,
             onConfirm: (items) => {
               items.forEach(item => sendHistoryItemToProtect(item, false));
@@ -7895,20 +8733,24 @@
       };
 
 
-      // ---- Asset Library Page (画师串 / 角色预设 / Vibe 组) ----
+      // ---- Asset Library Page (画师串 / 角色预设 / Vibe 组 / 画面提示词) ----
       let activeLibTab = 'artist';
       function switchLibTab(tab) {
         activeLibTab = tab;
         $('btnLibTabArtist').classList.toggle('active', tab === 'artist');
         $('btnLibTabChar').classList.toggle('active', tab === 'char');
         $('btnLibTabVibe').classList.toggle('active', tab === 'vibe');
+        if ($('btnLibTabRecipe')) $('btnLibTabRecipe').classList.toggle('active', tab === 'recipe');
         $('libPanelArtist').classList.toggle('hidden', tab !== 'artist');
         $('libPanelChar').classList.toggle('hidden', tab !== 'char');
         $('libPanelVibe').classList.toggle('hidden', tab !== 'vibe');
+        if ($('libPanelRecipe')) $('libPanelRecipe').classList.toggle('hidden', tab !== 'recipe');
+        if (tab === 'recipe') renderRecipeGrid();
       }
       $('btnLibTabArtist').onclick = () => switchLibTab('artist');
       $('btnLibTabChar').onclick = () => switchLibTab('char');
       $('btnLibTabVibe').onclick = () => switchLibTab('vibe');
+      if ($('btnLibTabRecipe')) $('btnLibTabRecipe').onclick = () => switchLibTab('recipe');
       $('btnLibNewArtist').onclick = () => openArtistModal(null);
       $('btnLibNewChar').onclick = () => openCharModal(null);
       $('btnLibGoVibe').onclick = () => {
@@ -7920,6 +8762,8 @@
         $('libCountArtist').textContent = String(studioState.artistPresets.length);
         $('libCountChar').textContent = String(studioState.charCards.length);
         $('libCountVibe').textContent = String(studioState.vibeGroups.length);
+        if ($('libCountRecipe')) $('libCountRecipe').textContent = String(studioState.recipeItems.length);
+        renderRecipeGrid();
 
         // 1. Artist Presets Grid
         const aGrid = $('libArtistGrid');
@@ -8142,8 +8986,9 @@
       renderStudioStage();
       renderStudioHistory();
       renderLibraryPage();
-      idbLoadAll().then(items => {
+      Promise.all([idbLoadAll(), idbLoadRecipes()]).then(([items, recipes]) => {
         studioState.galleryItems = items;
+        studioState.recipeItems = recipes;
         renderGalleryPage();
       });
 
