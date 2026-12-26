@@ -1145,7 +1145,7 @@
   </div>
 
   <!-- PNG Metadata Inspector Modal -->
-  <div id="metaModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4" style="background: rgba(0,0,0,0.48); backdrop-filter: blur(4px);">
+  <div id="metaModal" class="hidden fixed inset-0 z-[70] flex items-center justify-center p-4" style="background: rgba(0,0,0,0.48); backdrop-filter: blur(4px);">
     <div class="ui-panel w-full max-w-lg p-4 sm:p-5 flex flex-col gap-3 max-h-[85vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b ui-divider pb-2">
         <div>
@@ -1158,7 +1158,7 @@
         点击选择一张未抹除元数据的 NAI PNG 原图
         <input id="metaModalFileInput" type="file" accept="image/png" class="hidden" />
       </label>
-      <div id="metaResultBody" class="ui-subcard p-3 text-xs ui-text-secondary leading-relaxed whitespace-pre-wrap break-all max-h-[42vh] overflow-y-auto">尚未载入图片。也可以在左侧生图后直接点「验真 / 读元数据」查看刚生成的原图信息。</div>
+      <div id="metaResultBody" class="flex flex-col gap-2.5 text-xs ui-text-secondary leading-relaxed max-h-[54vh] overflow-y-auto custom-scroll pr-0.5"><div class="ui-subcard p-3">尚未载入图片。也可以在左侧生图后直接点「验真 / 读元数据」查看刚生成的原图信息。</div></div>
       <div class="flex items-center justify-end gap-2">
         <button id="btnApplyMetaParams" type="button" class="hidden ui-btn-primary px-3.5 py-1.5 rounded-lg text-xs font-medium">一键填回生图参数</button>
         <button id="btnCloseMetaModal2" type="button" class="ui-btn px-3 py-1.5 rounded-lg text-xs">关闭</button>
@@ -1253,6 +1253,55 @@
           <button id="btnConfirmPickerModal" type="button" class="ui-btn-primary px-4 py-1.5 rounded-lg text-xs font-medium">确认选择</button>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- Fullscreen Gallery Lightbox Modal (tap to view, swipe left/right) -->
+  <div id="galleryLightboxModal" class="hidden fixed inset-0 z-[55] flex flex-col select-none" style="background: rgba(10,10,12,0.94); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);">
+    <div class="flex items-center justify-between gap-3 px-4 py-3 text-white border-b border-white/10 shrink-0">
+      <div class="min-w-0 flex-1">
+        <div class="flex items-center gap-2">
+          <span id="lbCounter" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-white/15 shrink-0">1 / 1</span>
+          <span id="lbTitle" class="text-xs font-medium truncate text-white/90">图片预览</span>
+        </div>
+        <div id="lbSubtitle" class="text-[10px] text-white/55 truncate mt-0.5"></div>
+      </div>
+      <button id="btnLbClose" type="button" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center shrink-0 transition" aria-label="关闭大图">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+
+    <div id="lbStage" class="relative flex-1 min-h-0 flex items-center justify-center overflow-hidden p-3 sm:p-6" style="touch-action: pan-y;">
+      <button id="btnLbPrev" type="button" class="absolute left-2 sm:left-5 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-black/45 hover:bg-black/70 border border-white/15 text-white flex items-center justify-center transition" aria-label="上一张">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <img id="lbImg" alt="大图预览" class="max-w-full max-h-full object-contain rounded-lg shadow-2xl transition-transform duration-150" draggable="false" />
+      <button id="btnLbNext" type="button" class="absolute right-2 sm:right-5 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-black/45 hover:bg-black/70 border border-white/15 text-white flex items-center justify-center transition" aria-label="下一张">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+    </div>
+
+    <div class="px-3 py-3 border-t border-white/10 shrink-0 flex items-center justify-center gap-2 flex-wrap">
+      <button id="btnLbToggleSel" type="button" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-medium inline-flex items-center gap-1.5 transition">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        <span id="lbSelLabel">勾选</span>
+      </button>
+      <button id="btnLbProtect" type="button" class="px-3.5 py-2 rounded-xl bg-white text-zinc-900 hover:bg-zinc-200 text-xs font-medium inline-flex items-center gap-1.5 transition">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3.2v5.3c0 4.6-3 8.5-7 9.5-4-1-7-4.9-7-9.5V6.2L12 3z"/><path d="M9 12.2l2 2 4-4.2"/></svg>
+        <span>护图</span>
+      </button>
+      <button id="btnLbMeta" type="button" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-medium inline-flex items-center gap-1.5 transition">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+        <span>元数据</span>
+      </button>
+      <button id="btnLbDownload" type="button" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-medium inline-flex items-center gap-1.5 transition">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <span>存原图</span>
+      </button>
+      <button id="btnLbDelete" type="button" class="px-3 py-2 rounded-xl bg-red-500/20 hover:bg-red-500/35 text-red-300 text-xs font-medium inline-flex items-center gap-1.5 transition">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>
+        <span>删除</span>
+      </button>
     </div>
   </div>
 
@@ -6736,25 +6785,105 @@
         return { raw: chunks, comment: parsedComment };
       }
 
+      function escapeMetaHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      async function copyTextSafe(text, label) {
+        const val = String(text || '');
+        if (!val) { showToast(`没有可复制的${label}`); return; }
+        let ok = false;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          try {
+            await navigator.clipboard.writeText(val);
+            ok = true;
+          } catch (_) {}
+        }
+        if (!ok) {
+          try {
+            const ta = document.createElement('textarea');
+            ta.value = val;
+            ta.setAttribute('readonly', '');
+            ta.style.position = 'fixed';
+            ta.style.top = '-9999px';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.focus();
+            ta.select();
+            ta.setSelectionRange(0, val.length);
+            ok = document.execCommand('copy');
+            document.body.removeChild(ta);
+          } catch (_) {}
+        }
+        showToast(ok ? `已复制${label}` : '复制失败，请长按手动选择');
+      }
+
+      const COPY_SVG_ICON = '<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+
       async function inspectPngAndShowModal(blobOrFile) {
         const meta = await parsePngMetadata(blobOrFile);
         studioState.lastParsedMeta = meta;
         const body = $('metaResultBody');
+        body.innerHTML = '';
         if (!meta) {
-          body.textContent = '未检测到明文 PNG 元数据（可能已被护图工坊抹除，或并非原始 PNG）。';
+          body.innerHTML = '<div class="ui-subcard p-3">未检测到明文 PNG 元数据（可能已被护图工坊抹除，或并非原始 PNG）。</div>';
           $('btnApplyMetaParams').classList.add('hidden');
         } else {
           const c = meta.comment || {};
-          const lines = [];
-          if (meta.raw.Source) lines.push(`模型 / Source：${meta.raw.Source}`);
-          if (meta.raw.Software) lines.push(`软件：${meta.raw.Software}`);
-          if (c.steps) lines.push(`步数 Steps：${c.steps}  |  CFG：${c.scale}  |  采样器：${c.sampler}`);
-          if (c.seed != null) lines.push(`Seed：${c.seed}`);
-          if (c.skip_cfg_above_sigma != null) lines.push(`Variety+ (skip_cfg_above_sigma)：${c.skip_cfg_above_sigma}`);
-          if (c.prompt) lines.push(`\n【正向提示词】\n${c.prompt}`);
-          if (c.uc) lines.push(`\n【负向提示词】\n${c.uc}`);
-          if (!c.prompt && meta.raw.Description) lines.push(`\n【Description】\n${meta.raw.Description}`);
-          body.textContent = lines.join('\n') || JSON.stringify(meta.raw, null, 2);
+          const infoLines = [];
+          if (meta.raw.Source) infoLines.push(`模型 / Source：${meta.raw.Source}`);
+          if (meta.raw.Software) infoLines.push(`软件：${meta.raw.Software}`);
+          if (c.steps) infoLines.push(`步数 Steps：${c.steps}  |  CFG：${c.scale}  |  采样器：${c.sampler}`);
+          if (c.seed != null) infoLines.push(`Seed：${c.seed}`);
+          if (c.skip_cfg_above_sigma != null) infoLines.push(`Variety+ (skip_cfg_above_sigma)：${c.skip_cfg_above_sigma}`);
+
+          if (infoLines.length) {
+            const infoCard = document.createElement('div');
+            infoCard.className = 'ui-subcard p-3 whitespace-pre-wrap break-words leading-relaxed';
+            infoCard.textContent = infoLines.join('\n');
+            body.appendChild(infoCard);
+          }
+
+          const addPromptCard = (title, text, copyLabel) => {
+            const card = document.createElement('div');
+            card.className = 'ui-subcard p-3 flex flex-col gap-2';
+            const head = document.createElement('div');
+            head.className = 'flex items-center justify-between gap-2';
+            const lbl = document.createElement('span');
+            lbl.className = 'font-semibold ui-text-primary text-[11px]';
+            lbl.textContent = title;
+            const copyBtn = document.createElement('button');
+            copyBtn.type = 'button';
+            copyBtn.className = 'ui-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-medium shrink-0';
+            copyBtn.innerHTML = `${COPY_SVG_ICON}<span>复制</span>`;
+            copyBtn.onclick = () => copyTextSafe(text, copyLabel);
+            head.appendChild(lbl);
+            head.appendChild(copyBtn);
+
+            const content = document.createElement('div');
+            content.className = 'whitespace-pre-wrap break-words select-text leading-relaxed text-xs ui-text-secondary max-h-40 overflow-y-auto custom-scroll';
+            content.textContent = text;
+            card.appendChild(head);
+            card.appendChild(content);
+            body.appendChild(card);
+          };
+
+          if (c.prompt) addPromptCard('正向提示词', c.prompt, '正向提示词');
+          if (c.uc) addPromptCard('负向提示词', c.uc, '负向提示词');
+          if (!c.prompt && meta.raw.Description) {
+            addPromptCard('Description', meta.raw.Description, '描述文本');
+          }
+          if (!infoLines.length && !c.prompt && !c.uc && !meta.raw.Description) {
+            const rawCard = document.createElement('div');
+            rawCard.className = 'ui-subcard p-3 whitespace-pre-wrap break-all';
+            rawCard.textContent = JSON.stringify(meta.raw, null, 2);
+            body.appendChild(rawCard);
+          }
+
           $('btnApplyMetaParams').classList.toggle('hidden', !c.prompt);
         }
         $('metaModal').classList.remove('hidden');
@@ -7359,7 +7488,7 @@
           grid.innerHTML = '<div class="col-span-full ui-panel p-8 text-center text-xs ui-text-muted">图库还是空的～去「生图」页生成图片，或者点右上角「+ 从相册存入图库」都会保存在这里。</div>';
           return;
         }
-        items.forEach(item => {
+        items.forEach((item, idx) => {
           const isSel = studioState.gallerySelectedIds.has(item.id);
           const card = document.createElement('div');
           card.className = `ui-panel overflow-hidden flex flex-col transition ${isSel ? 'ring-2 ring-zinc-900 dark:ring-zinc-100' : ''}`;
@@ -7372,16 +7501,25 @@
           img.className = 'w-full h-full object-cover';
           mediaWrap.appendChild(img);
 
-          const chk = document.createElement('div');
-          chk.className = `absolute top-2 left-2 w-5 h-5 rounded-md flex items-center justify-center text-[11px] font-bold border ${isSel ? 'bg-zinc-900 text-white border-zinc-900 dark:bg-white dark:text-zinc-900' : 'bg-black/35 text-white border-white/60'}`;
+          // Generous corner hit area for multi-select checkbox
+          const chkBtn = document.createElement('button');
+          chkBtn.type = 'button';
+          chkBtn.setAttribute('aria-label', isSel ? '取消勾选' : '勾选此图');
+          chkBtn.className = 'absolute top-0 left-0 p-2 z-10 flex items-center justify-center';
+          const chk = document.createElement('span');
+          chk.className = `w-5 h-5 rounded-md flex items-center justify-center text-[11px] font-bold border transition ${isSel ? 'bg-zinc-900 text-white border-zinc-900 dark:bg-white dark:text-zinc-900' : 'bg-black/40 text-white border-white/70'}`;
           chk.textContent = isSel ? '✓' : '';
-          mediaWrap.appendChild(chk);
-
-          mediaWrap.onclick = () => {
+          chkBtn.appendChild(chk);
+          chkBtn.onclick = (ev) => {
+            ev.stopPropagation();
             if (isSel) studioState.gallerySelectedIds.delete(item.id);
             else studioState.gallerySelectedIds.add(item.id);
             renderGalleryPage();
           };
+          mediaWrap.appendChild(chkBtn);
+
+          // Tapping image opens fullscreen lightbox viewer with left/right swipe
+          mediaWrap.onclick = () => openGalleryLightbox(idx);
 
           const foot = document.createElement('div');
           foot.className = 'p-2 flex flex-col gap-1.5';
@@ -7432,6 +7570,142 @@
           grid.appendChild(card);
         });
       }
+
+      // ---- Fullscreen Gallery Lightbox Viewer (swipe left/right, keyboard, quick actions) ----
+      let lbIndex = -1;
+
+      function updateLightboxView() {
+        const items = studioState.galleryItems;
+        if (!items.length || lbIndex < 0) {
+          $('galleryLightboxModal').classList.add('hidden');
+          return;
+        }
+        if (lbIndex >= items.length) lbIndex = items.length - 1;
+        const item = items[lbIndex];
+        $('lbCounter').textContent = `${lbIndex + 1} / ${items.length}`;
+        $('lbTitle').textContent = item.name || '图片预览';
+        $('lbSubtitle').textContent = item.seed ? `${item.model} · Seed: ${item.seed}` : (item.model || '');
+        const lbImg = $('lbImg');
+        lbImg.style.transform = 'translateX(0px)';
+        lbImg.src = item.dataUrl;
+        const isSel = studioState.gallerySelectedIds.has(item.id);
+        $('lbSelLabel').textContent = isSel ? '已勾选' : '勾选';
+        $('btnLbPrev').style.opacity = items.length > 1 ? '1' : '0.35';
+        $('btnLbNext').style.opacity = items.length > 1 ? '1' : '0.35';
+        $('btnLbPrev').disabled = items.length <= 1;
+        $('btnLbNext').disabled = items.length <= 1;
+      }
+
+      function openGalleryLightbox(index) {
+        if (!studioState.galleryItems.length) return;
+        lbIndex = Math.max(0, Math.min(studioState.galleryItems.length - 1, index));
+        updateLightboxView();
+        $('galleryLightboxModal').classList.remove('hidden');
+      }
+
+      function closeGalleryLightbox() {
+        $('galleryLightboxModal').classList.add('hidden');
+        lbIndex = -1;
+      }
+
+      function stepGalleryLightbox(delta) {
+        const len = studioState.galleryItems.length;
+        if (len <= 1) return;
+        lbIndex = (lbIndex + delta + len) % len;
+        updateLightboxView();
+      }
+
+      $('btnLbClose').onclick = closeGalleryLightbox;
+      $('btnLbPrev').onclick = (e) => { e.stopPropagation(); stepGalleryLightbox(-1); };
+      $('btnLbNext').onclick = (e) => { e.stopPropagation(); stepGalleryLightbox(1); };
+
+      // Touch swipe left/right on #lbStage
+      let lbTouchStartX = 0;
+      let lbTouchStartY = 0;
+      let lbSwiping = false;
+      const lbStage = $('lbStage');
+      lbStage.addEventListener('touchstart', (e) => {
+        if (e.touches.length !== 1) { lbSwiping = false; return; }
+        lbTouchStartX = e.touches[0].clientX;
+        lbTouchStartY = e.touches[0].clientY;
+        lbSwiping = true;
+      }, { passive: true });
+      lbStage.addEventListener('touchmove', (e) => {
+        if (!lbSwiping || e.touches.length !== 1) return;
+        const dx = e.touches[0].clientX - lbTouchStartX;
+        const dy = e.touches[0].clientY - lbTouchStartY;
+        if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 10) {
+          $('lbImg').style.transform = `translateX(${Math.max(-90, Math.min(90, dx * 0.45))}px)`;
+        }
+      }, { passive: true });
+      lbStage.addEventListener('touchend', (e) => {
+        if (!lbSwiping) return;
+        lbSwiping = false;
+        const t = e.changedTouches && e.changedTouches[0];
+        if (!t) return;
+        const dx = t.clientX - lbTouchStartX;
+        const dy = t.clientY - lbTouchStartY;
+        if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+          stepGalleryLightbox(dx < 0 ? 1 : -1);
+        } else {
+          $('lbImg').style.transform = 'translateX(0px)';
+        }
+      }, { passive: true });
+      lbStage.addEventListener('click', (e) => {
+        if (e.target === lbStage) closeGalleryLightbox();
+      });
+
+      // Keyboard navigation when lightbox is open
+      document.addEventListener('keydown', (e) => {
+        if ($('galleryLightboxModal').classList.contains('hidden')) return;
+        if (e.key === 'Escape') closeGalleryLightbox();
+        else if (e.key === 'ArrowLeft') stepGalleryLightbox(-1);
+        else if (e.key === 'ArrowRight') stepGalleryLightbox(1);
+      });
+
+      $('btnLbToggleSel').onclick = () => {
+        const item = studioState.galleryItems[lbIndex];
+        if (!item) return;
+        if (studioState.gallerySelectedIds.has(item.id)) studioState.gallerySelectedIds.delete(item.id);
+        else studioState.gallerySelectedIds.add(item.id);
+        updateLightboxView();
+        renderGalleryPage();
+      };
+      $('btnLbProtect').onclick = () => {
+        const item = studioState.galleryItems[lbIndex];
+        if (!item) return;
+        closeGalleryLightbox();
+        sendHistoryItemToProtect(item, true);
+      };
+      $('btnLbMeta').onclick = async () => {
+        const item = studioState.galleryItems[lbIndex];
+        if (!item) return;
+        try {
+          const blob = await (await fetch(item.dataUrl)).blob();
+          inspectPngAndShowModal(blob);
+        } catch (_) {
+          showToast('读取该图片元数据失败');
+        }
+      };
+      $('btnLbDownload').onclick = () => {
+        const item = studioState.galleryItems[lbIndex];
+        if (!item) return;
+        const a = document.createElement('a');
+        a.href = item.dataUrl;
+        a.download = item.name;
+        a.click();
+      };
+      $('btnLbDelete').onclick = async () => {
+        const item = studioState.galleryItems[lbIndex];
+        if (!item) return;
+        studioState.galleryItems = studioState.galleryItems.filter(x => x.id !== item.id);
+        studioState.gallerySelectedIds.delete(item.id);
+        await idbDeleteItems([item.id]);
+        renderGalleryPage();
+        showToast('已从图库删除');
+        if (!studioState.galleryItems.length) closeGalleryLightbox();
+        else updateLightboxView();
+      };
 
       $('galleryImportInput').onchange = async (e) => {
         const files = Array.from(e.target.files || []);
